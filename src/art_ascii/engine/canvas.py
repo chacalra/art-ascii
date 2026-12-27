@@ -2,11 +2,6 @@
 
 from pathlib import Path
 
-import numpy as np
-
-type Array = np.ndarray
-type Color = tuple[float, float, float]
-
 # Pixels of the final video.
 WIDTH, HEIGHT = 1080, 1920
 # Pixels covered by one character.

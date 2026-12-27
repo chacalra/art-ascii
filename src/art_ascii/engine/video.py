@@ -8,13 +8,10 @@ from pathlib import Path
 
 from imageio_ffmpeg import get_ffmpeg_exe
 
-from art_ascii.engine.artwork import Artwork
 from art_ascii.engine.canvas import HEIGHT, WIDTH
+from art_ascii.engine.scene import Scene, draw_frame
 
 FRAME_RATE = 30
-GALLERY_FRAME_RATE = 12
-WORKERS = 6
-FRAMES_IN_FLIGHT = 2 * WORKERS
 
 
 @dataclass(frozen=True)
@@ -33,14 +30,17 @@ def h264(quality: int) -> Encoding:
     return Encoding(f"{to_bt709},{color_tags}", codec + playback)
 
 
+GALLERY_FRAME_RATE = 12
+
+
 def webp(quality: int) -> Encoding:
     """An animated image that repeats forever, light enough for a web page."""
     codec = ("-c:v", "libwebp_anim", "-q:v", str(quality), "-loop", "0")
     return Encoding(f"fps={GALLERY_FRAME_RATE}", codec)
 
 
-def frame_bytes(artwork: Artwork, index: int) -> bytes:
-    return artwork.draw(index / FRAME_RATE).tobytes()
+def draw_frame_bytes(scene: Scene, index: int) -> bytes:
+    return draw_frame(scene, index / FRAME_RATE).tobytes()
 
 
 def ffmpeg_command(path: Path, width: int, encoding: Encoding) -> list[str]:
@@ -55,11 +55,15 @@ def temporary_path(path: Path) -> Path:
     return path.with_stem(f"{path.stem}-partial")
 
 
-def encode_video(artwork: Artwork, path: Path, width: int, encoding: Encoding) -> None:
+WORKERS = 6
+FRAMES_IN_FLIGHT = 2 * WORKERS
+
+
+def encode_video(scene: Scene, path: Path, width: int, encoding: Encoding) -> None:
     """Write the video, replacing an existing one only once the new one is complete."""
     unfinished = temporary_path(path)
-    frame_count = round(artwork.duration * FRAME_RATE)
-    draw = partial(frame_bytes, artwork)
+    frame_count = round(scene.duration * FRAME_RATE)
+    draw = partial(draw_frame_bytes, scene)
     command = ffmpeg_command(unfinished, width, encoding)
     try:
         with (

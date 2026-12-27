@@ -5,18 +5,10 @@ from functools import cache
 
 import numpy as np
 
-from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud
-from art_ascii.engine.geometry import FULL_TURN, mix
+from art_ascii.engine.geometry import FULL_TURN, Array, mix
 from art_ascii.engine.render import Points
 from art_ascii.engine.timing import staggered
-
-SEED = 7
-LOOSE_SHARE = 0.0012
-LOOSE_GLOW = 7.0
-DRIFT = 0.12
-SPREAD = 1.2
-DISTANCE_WEIGHT = 0.7
 
 
 @dataclass(frozen=True)
@@ -25,6 +17,9 @@ class LooseState:
     phase: Array
     rank: Array
     jitter: Array
+
+
+SEED = 7
 
 
 @cache
@@ -36,6 +31,13 @@ def loose_state(count: int) -> LooseState:
         rank=random.random(count),
         jitter=random.random(count),
     )
+
+
+LOOSE_SHARE = 0.0012
+LOOSE_GLOW = 7.0
+DRIFT = 0.12
+SPREAD = 1.2
+DISTANCE_WEIGHT = 0.7
 
 
 @dataclass(frozen=True)

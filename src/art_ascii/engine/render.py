@@ -4,20 +4,14 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from art_ascii.engine.canvas import RENDER_HEIGHT, RENDER_WIDTH, Array
+from art_ascii.engine.canvas import RENDER_HEIGHT, RENDER_WIDTH
 from art_ascii.engine.cloud import Cloud
-from art_ascii.engine.geometry import UP, normalize
+from art_ascii.engine.geometry import UP, Array, normalize
 
 BACKGROUND_DEPTH = 30.0
 
 EXPOSURE = 1.5
 GAMMA = 2.2
-
-GLOSS_SHARPNESS = 18
-SHADOW_TEXEL = 0.022
-SHADOW_BIAS = 0.05
-# Average the 3x3 texels around each point, so that shadows have soft edges.
-SHADOW_OFFSETS = tuple((dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
 
 
 def view_basis(backward: Array) -> Array:
@@ -70,6 +64,12 @@ class Render:
     depth: Array
 
 
+SHADOW_TEXEL = 0.022
+SHADOW_BIAS = 0.05
+# Average the 3x3 texels around each point, so that shadows have soft edges.
+SHADOW_OFFSETS = tuple((dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+
+
 def visibility(position: Array, direction: Array) -> Array:
     """How much light from the direction reaches each position, from 0 to 1."""
     if len(position) == 0:
@@ -90,6 +90,9 @@ def visibility(position: Array, direction: Array) -> Array:
 def received_light(light: DirectionalLight, normal: Array, translucency: Array) -> Array:
     facing = normal @ light.direction
     return np.maximum(facing, 0) + translucency * np.maximum(-facing, 0)
+
+
+GLOSS_SHARPNESS = 18
 
 
 def shade(cloud: Cloud, lighting: Lighting, camera: Camera) -> Array:

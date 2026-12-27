@@ -13,27 +13,16 @@ from art_ascii.engine.canvas import (
     SAMPLES_X,
     SAMPLES_Y,
     WIDTH,
-    Array,
 )
-from art_ascii.engine.geometry import EPSILON
+from art_ascii.engine.geometry import EPSILON, Array
 from art_ascii.engine.medium import Medium
 from art_ascii.engine.render import BACKGROUND_DEPTH, Render, display_color
-
-FONT_PATH = FONTS_DIRECTORY / "JetBrainsMono-Bold.ttf"
-FONT_WIDTH_PER_SIZE = 0.6
-GLYPH_OVERSIZE = 1.2
-FONT_SIZE = round(GLYPH_OVERSIZE * CELL_WIDTH / FONT_WIDTH_PER_SIZE)
-BASELINE = 0.83
 
 DENSITY_RAMP = " .:;+*oahkbd08Q$B@"
 # One every 45 degrees, counterclockwise from horizontal.
 EDGE_GLYPHS = "-/|\\"
-GLYPHS = DENSITY_RAMP + EDGE_GLYPHS
 
-EDGE_MINIMUM_STRENGTH = 0.07
-EDGE_MINIMUM_COHERENCE = 0.55
-EDGE_MINIMUM_DENSITY = 0.10
-DEPTH_WEIGHT = 6.0
+BASELINE = 0.83
 
 
 def glyph_ink(glyph: str, font: ImageFont.FreeTypeFont) -> Array:
@@ -41,6 +30,13 @@ def glyph_ink(glyph: str, font: ImageFont.FreeTypeFont) -> Array:
     baseline_center = (CELL_WIDTH / 2, CELL_HEIGHT * BASELINE)
     ImageDraw.Draw(cell).text(baseline_center, glyph, fill=255, font=font, anchor="ms")
     return np.asarray(cell) / 255
+
+
+FONT_PATH = FONTS_DIRECTORY / "JetBrainsMono-Bold.ttf"
+FONT_WIDTH_PER_SIZE = 0.6
+GLYPH_OVERSIZE = 1.2
+FONT_SIZE = round(GLYPH_OVERSIZE * CELL_WIDTH / FONT_WIDTH_PER_SIZE)
+GLYPHS = DENSITY_RAMP + EDGE_GLYPHS
 
 
 def glyph_atlas() -> Array:
@@ -52,6 +48,9 @@ def glyph_atlas() -> Array:
 def cell_mean(image: Array) -> Array:
     """Average a (height, width, channels) image over the samples of each cell."""
     return image.reshape(ROWS, SAMPLES_Y, COLUMNS, SAMPLES_X, -1).mean(axis=(1, 3))
+
+
+DEPTH_WEIGHT = 6.0
 
 
 def edge_field(render: Render) -> tuple[Array, Array, Array]:
@@ -70,6 +69,11 @@ def edge_field(render: Render) -> tuple[Array, Array, Array]:
     difference = np.hypot(xx - yy, 2 * xy)
     gradient_angle = 0.5 * np.arctan2(2 * xy, xx - yy)
     return np.sqrt(total), difference / np.maximum(total, EPSILON), gradient_angle + np.pi / 2
+
+
+EDGE_MINIMUM_STRENGTH = 0.07
+EDGE_MINIMUM_COHERENCE = 0.55
+EDGE_MINIMUM_DENSITY = 0.10
 
 
 def choose_glyphs(density: Array, render: Render) -> Array:

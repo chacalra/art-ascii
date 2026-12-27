@@ -2,8 +2,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from art_ascii.engine.canvas import Array
-from art_ascii.engine.geometry import FULL_TURN, TOWARD_VIEWER, mix, normalize, scaled
+from art_ascii.engine.geometry import FULL_TURN, TOWARD_VIEWER, Array, mix, normalize, scaled
 
 
 def parameter_grid(samples: tuple[int, int]) -> tuple[Array, Array]:

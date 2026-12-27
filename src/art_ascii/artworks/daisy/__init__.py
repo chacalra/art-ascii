@@ -5,14 +5,13 @@ from dataclasses import replace
 
 import numpy as np
 
-from art_ascii.engine.artwork import artwork_from_scene
-from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud, cloud_from_grid
 from art_ascii.engine.geometry import (
     FULL_TURN,
     RIGHT,
     TOWARD_VIEWER,
     UP,
+    Array,
     cylindrical,
     horizontal_direction,
     mix,
@@ -34,23 +33,7 @@ from art_ascii.engine.surfaces import (
 
 DURATION = 4.0
 
-PETAL_COUNT = 15
-PETAL_LENGTH, PETAL_HALF_WIDTH = 1.25, 0.21
-PETAL_DROOP, PETAL_ARCH = 0.35, 0.16
-PETAL_ANGLES = np.linspace(0, FULL_TURN, PETAL_COUNT, endpoint=False)
 DISC_RADIUS, DISC_HEIGHT_RATIO = 0.42, 0.55
-SEED_DEPTH = 0.05
-SEED_SPOKES = 23
-SEED_RINGS = 16
-BLOOM_HEIGHT = 3.6
-STEM_RADIUS = 0.055
-SWAY_ANGLE, SWAY_DISTANCE = 0.12, 0.48
-TILT_ANGLE = 1.05
-
-PETAL_BASE_COLOR = np.array([0.20, 0.10, 0.34])
-PETAL_TIP_COLOR = np.array([0.85, 0.80, 0.92])
-YELLOW = np.array([0.95, 0.55, 0.03])
-GREEN = np.array([0.10, 0.36, 0.08])
 
 CAMERA = Camera(
     eye=np.array([0.0, 2.6, 12.0]), target=np.array([0.0, 2.3, 0.0]), visible_height=6.4
@@ -65,6 +48,11 @@ LIGHTING = Lighting(
     ),
     ambient=np.array([0.10, 0.10, 0.16]),
 )
+
+PETAL_LENGTH, PETAL_HALF_WIDTH = 1.25, 0.21
+PETAL_DROOP, PETAL_ARCH = 0.35, 0.16
+PETAL_BASE_COLOR = np.array([0.20, 0.10, 0.34])
+PETAL_TIP_COLOR = np.array([0.85, 0.80, 0.92])
 
 
 def petal_cloud(angle: float) -> Cloud:
@@ -82,6 +70,12 @@ def petal_cloud(angle: float) -> Cloud:
     )
 
 
+SEED_DEPTH = 0.05
+SEED_SPOKES = 23
+SEED_RINGS = 16
+YELLOW = np.array([0.95, 0.55, 0.03])
+
+
 def disc_cloud() -> Cloud:
     along, across = parameter_grid((160, 260))
     angle = across * FULL_TURN
@@ -91,14 +85,25 @@ def disc_cloud() -> Cloud:
     return cloud_from_grid(DISC_RADIUS * dome, YELLOW)
 
 
+STEM_RADIUS = 0.055
+GREEN = np.array([0.10, 0.36, 0.08])
+
+
 def stem_cloud(top: Array) -> Cloud:
     curve = Curve(start=np.array([0.0, -1.5, 0.0]), control=np.array([0.0, 1.6, 0.0]), end=top)
     return cloud_from_grid(tube_grid(curve, STEM_RADIUS, (700, 40), fraction=1.0), GREEN)
 
 
+PETAL_COUNT = 15
+PETAL_ANGLES = np.linspace(0, FULL_TURN, PETAL_COUNT, endpoint=False)
+
+
 def flower_clouds() -> Iterator[Cloud]:
     yield disc_cloud()
     yield from map(petal_cloud, PETAL_ANGLES)
+
+
+TILT_ANGLE = 1.05
 
 
 def flower_orientation(lean: float) -> Array:
@@ -117,6 +122,10 @@ def moved(cloud: Cloud, orientation: Array, center: Array) -> Cloud:
     )
 
 
+BLOOM_HEIGHT = 3.6
+SWAY_ANGLE, SWAY_DISTANCE = 0.12, 0.48
+
+
 def clouds(time: float) -> Iterator[Cloud]:
     breeze = np.sin(FULL_TURN * time / DURATION)
     center = np.array([SWAY_DISTANCE * breeze, BLOOM_HEIGHT, 0.0])
@@ -126,13 +135,11 @@ def clouds(time: float) -> Iterator[Cloud]:
         yield moved(part, orientation, center)
 
 
-ARTWORK = artwork_from_scene(
-    Scene(
-        duration=DURATION,
-        still_time=0.0,
-        camera=CAMERA,
-        lighting=LIGHTING,
-        clouds=clouds,
-        medium=light_on_black,
-    )
+ARTWORK = Scene(
+    duration=DURATION,
+    still_time=0.0,
+    camera=CAMERA,
+    lighting=LIGHTING,
+    clouds=clouds,
+    medium=light_on_black,
 )

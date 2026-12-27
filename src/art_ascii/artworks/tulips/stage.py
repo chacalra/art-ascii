@@ -1,9 +1,8 @@
 import numpy as np
 
 from art_ascii.artworks.tulips.timeline import DURATION, gather_progress
-from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud
-from art_ascii.engine.geometry import normalize
+from art_ascii.engine.geometry import Array, normalize
 from art_ascii.engine.render import Camera, DirectionalLight, Lighting, Points
 from art_ascii.engine.scatter import Scatter
 

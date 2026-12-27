@@ -13,8 +13,8 @@ from art_ascii.engine.canvas import (
     ROWS,
     SAMPLES_X,
     SAMPLES_Y,
-    Array,
 )
+from art_ascii.engine.geometry import Array
 
 FONT_PATH = FONTS_DIRECTORY / "Pacifico-Regular.ttf"
 REVEAL_SEED = 3

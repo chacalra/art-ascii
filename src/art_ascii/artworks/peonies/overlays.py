@@ -20,9 +20,6 @@ SUN_COLOR = linear_color(np.array([0.985, 0.88, 0.86]))
 SUN_FROM_TOP = 0.38
 SUN_RADIUS = 0.22
 
-INK = np.array([0.020, 0.000, 0.018])
-MESSAGE = Message(text="for you!", size=0.1125, from_top=0.872)
-
 
 def draw_sky(base: Render, time: float) -> Render:
     rows, columns = np.mgrid[:RENDER_HEIGHT, :RENDER_WIDTH]
@@ -34,6 +31,10 @@ def draw_sky(base: Render, time: float) -> Render:
     sun = daylight * np.exp(-(side**2 + (from_top - SUN_FROM_TOP) ** 2) / SUN_RADIUS**2)
     is_sky = (base.depth == BACKGROUND_DEPTH)[..., None]
     return replace(base, color=np.where(is_sky, mix(gradient, SUN_COLOR, sun), base.color))
+
+
+INK = np.array([0.020, 0.000, 0.018])
+MESSAGE = Message(text="for you!", size=0.1125, from_top=0.872)
 
 
 def draw_message(base: Render, time: float) -> Render:

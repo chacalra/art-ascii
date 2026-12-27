@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-# Pixels of the final video.
+# Pixels of the video at full size.
 WIDTH, HEIGHT = 1080, 1920
 # Pixels covered by one character.
 CELL_WIDTH, CELL_HEIGHT = 6, 12

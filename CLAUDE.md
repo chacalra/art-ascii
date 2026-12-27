@@ -14,9 +14,9 @@ explains how to add one.
 
 ## Way of working
 
-1. A PNG of the still of the scene. Do not animate until the user approves it.
-2. A low resolution preview.
-3. The final MP4.
+1. The `still` of the scene. Do not animate until the user approves it.
+2. The `540p` video.
+3. The `1080p` video.
 
 After every code change, and before reporting it as done, run the
 `code-quality-auditor` subagent and fix what it finds.

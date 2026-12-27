@@ -20,19 +20,23 @@ the libraries and FFmpeg the first time you run a command.
 
 ```sh
 uv run art-ascii daisy still       # output/daisy/still.png
-uv run art-ascii daisy preview     # output/daisy/preview.mp4
-uv run art-ascii peonies final     # output/peonies/final.mp4
+uv run art-ascii daisy 540p        # output/daisy/540p.mp4
+uv run art-ascii peonies 1080p     # output/peonies/1080p.mp4
 ```
 
-| Output | What you get |
-| --- | --- |
-| `still` | One image, in a few seconds |
-| `preview` | 540x960 video, to check the movement |
-| `whatsapp` | 720x1280 video, small enough to send |
-| `final` | 1080x1920 video |
-| `gallery` | Small animated image, like the ones above |
+| Output | File | Size |
+| --- | --- | --- |
+| `still` | PNG image | 1080x1920 |
+| `540p` | MP4 video | 540x960 |
+| `720p` | MP4 video | 720x1280 |
+| `1080p` | MP4 video | 1080x1920 |
+| `gallery` | Animated WebP, 12 frames per second | 270x480 |
 
-The peonies take about four minutes on a desktop computer.
+## Limitations
+
+- Only vertical video, 30 frames per second, without sound.
+- Every artwork has to loop.
+- It does not use the graphics card. The peonies take about four minutes on a desktop computer.
 
 ## Add your art
 

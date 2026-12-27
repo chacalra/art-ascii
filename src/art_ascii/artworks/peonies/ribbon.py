@@ -1,5 +1,3 @@
-"""The ribbon, from its entrance to the tied bow."""
-
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -97,13 +95,13 @@ def tie_progress(time: float) -> float:
 
 HEM_START = 0.88
 HEM_DARKNESS = 0.55
-TIE_SPREAD = 1.3
+TIE_STAGGER = 1.3
 
 
 def ribbon_cloud(tied: Strand, ribbon_position: Array, sideways: Array, time: float) -> Cloud:
     """From loose to tied: first around the stems, then the loops, then the tails."""
     loose = loose_strand(ribbon_position, time)
-    progress = staggered(tie_progress(time), np.abs(2 * ribbon_position - 1), TIE_SPREAD)
+    progress = staggered(tie_progress(time), np.abs(2 * ribbon_position - 1), TIE_STAGGER)
     spine = mix(loose.spine, tied.spine, progress)
     lateral = normalize(mix(loose.lateral, normalize(tied.lateral), progress))
     half_width = lerp(loose.half_width, tied.half_width, progress)
@@ -189,7 +187,7 @@ def knot_cloud(time: float) -> Cloud:
 
 BAND_SAMPLES = (420, 90)
 BAND_RADIUS = 0.36
-BAND_HALF_HEIGHT = 0.17
+BAND_HALF_WIDTH = 0.17
 BACK_ANGLE = -np.pi / 2
 
 
@@ -199,7 +197,7 @@ def band_cloud(time: float) -> Cloud:
     folds = 0.012 * np.sin(11 * sideways)
     angle = BACK_ANGLE + np.pi * (2 * along - 1)
     spine = BAND_CENTER + cylindrical(BAND_RADIUS + folds, angle, np.zeros_like(along))
-    tied = Strand(spine, UP, np.full(ribbon_position.shape, BAND_HALF_HEIGHT))
+    tied = Strand(spine, UP, np.full(ribbon_position.shape, BAND_HALF_WIDTH))
     return ribbon_cloud(tied, ribbon_position, sideways, time)
 
 

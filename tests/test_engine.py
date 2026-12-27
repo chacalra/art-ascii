@@ -8,7 +8,8 @@ from art_ascii.engine.render import BACKGROUND_DEPTH, Points, rasterize, shade
 def test_an_empty_scene_can_be_drawn() -> None:
     empty = merge([])
     color = shade(empty, LIGHTING, CAMERA)
-    assert (rasterize(Points(empty.position, color), CAMERA).depth == BACKGROUND_DEPTH).all()
+    image = rasterize(Points(empty.position, color), CAMERA)
+    assert (image.depth == BACKGROUND_DEPTH).all()
 
 
 def test_points_behind_the_camera_are_not_drawn() -> None:

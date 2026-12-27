@@ -51,8 +51,8 @@ def ffmpeg_command(path: Path, width: int, encoding: Encoding) -> list[str]:
     return [*program, *pixels, *source, *filters, *encoding.codec, str(path)]
 
 
-def temporary_path(path: Path) -> Path:
-    return path.with_stem(f"{path.stem}-partial")
+def unfinished_path(path: Path) -> Path:
+    return path.with_stem(f"{path.stem}-unfinished")
 
 
 WORKERS = 6
@@ -61,7 +61,7 @@ FRAMES_IN_FLIGHT = 2 * WORKERS
 
 def encode_video(scene: Scene, path: Path, width: int, encoding: Encoding) -> None:
     """Write the video, replacing an existing one only once the new one is complete."""
-    unfinished = temporary_path(path)
+    unfinished = unfinished_path(path)
     frame_count = round(scene.duration * FRAME_RATE)
     draw = partial(draw_frame_bytes, scene)
     command = ffmpeg_command(unfinished, width, encoding)

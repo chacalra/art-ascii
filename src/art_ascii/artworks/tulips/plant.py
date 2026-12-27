@@ -1,5 +1,3 @@
-"""The pot and its tulips."""
-
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from functools import cache
@@ -187,13 +185,13 @@ WHORLS = (
     Whorl(turn=0.0, radius_scale=0.92, height_scale=1.00),
     Whorl(turn=np.pi / PETALS_PER_WHORL, radius_scale=1.05, height_scale=0.96),
 )
-TULIP_SPREAD = 0.6
+TULIP_STAGGER = 0.6
 
 
 def tulip_clouds(tulip: Tulip, time: float) -> Iterator[Cloud]:
     growth = Growth(
-        sprouted=float(staggered(SPROUT.progress(time), tulip.delay, TULIP_SPREAD)),
-        bloomed=float(staggered(BLOOM.progress(time), tulip.delay, TULIP_SPREAD)),
+        sprouted=float(staggered(SPROUT.progress(time), tulip.delay, TULIP_STAGGER)),
+        bloomed=float(staggered(BLOOM.progress(time), tulip.delay, TULIP_STAGGER)),
     )
     yield stem_cloud(tulip, growth)
     for whorl in WHORLS:
@@ -213,7 +211,7 @@ def leaf_cloud(leaf: Leaf, time: float) -> Cloud:
     along, sideways = blade_grid(LEAF_SAMPLES)
     outward = horizontal_direction(leaf.azimuth)
     lateral = np.cross(UP, outward)
-    growth = ease(SPROUT.progress(time))
+    sprouted = ease(SPROUT.progress(time))
 
     root = LEAF_ROOT_DISTANCE * outward + SOIL_HEIGHT * UP
     spine = Curve(
@@ -223,8 +221,8 @@ def leaf_cloud(leaf: Leaf, time: float) -> Cloud:
         + leaf.height * LEAF_CONTROL_RISE * UP,
         end=root + leaf.reach * outward + leaf.height * LEAF_TIP_RISE * UP,
     )
-    half_width = growth * leaf.half_width * sine_arch((0.10 + 0.90 * along) ** 0.8)
-    blade_strip = strip_grid(spine.point(along * growth), lateral, half_width, sideways)
+    half_width = sprouted * leaf.half_width * sine_arch((0.10 + 0.90 * along) ** 0.8)
+    blade_strip = strip_grid(spine.point(along * sprouted), lateral, half_width, sideways)
     fold = scaled(UP, 0.55 * half_width * np.abs(sideways))
     veins = 1 - 0.25 * np.cos(sideways * 16) ** 2
     return cloud_from_grid(blade_strip + fold, scaled(LEAF_GREEN, veins), translucency=0.4)

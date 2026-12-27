@@ -32,22 +32,7 @@ from art_ascii.engine.surfaces import (
 )
 
 DURATION = 4.0
-
-DISC_RADIUS, DISC_HEIGHT_RATIO = 0.42, 0.55
-
-CAMERA = Camera(
-    eye=np.array([0.0, 2.6, 12.0]), target=np.array([0.0, 2.3, 0.0]), visible_height=6.4
-)
-
-LIGHTING = Lighting(
-    key=DirectionalLight(
-        direction=normalize(np.array([-0.6, 0.8, 0.8])), color=np.array([1.0, 0.92, 0.78]) * 0.75
-    ),
-    fill=DirectionalLight(
-        direction=normalize(np.array([0.9, 0.2, 0.3])), color=np.array([0.5, 0.6, 1.0]) * 0.25
-    ),
-    ambient=np.array([0.10, 0.10, 0.16]),
-)
+DISC_RADIUS = 0.42
 
 PETAL_LENGTH, PETAL_HALF_WIDTH = 1.25, 0.21
 PETAL_DROOP, PETAL_ARCH = 0.35, 0.16
@@ -70,6 +55,7 @@ def petal_cloud(angle: float) -> Cloud:
     )
 
 
+DISC_HEIGHT_RATIO = 0.55
 SEED_DEPTH = 0.05
 SEED_SPOKES = 23
 SEED_RINGS = 16
@@ -134,6 +120,20 @@ def clouds(time: float) -> Iterator[Cloud]:
     for part in flower_clouds():
         yield moved(part, orientation, center)
 
+
+CAMERA = Camera(
+    eye=np.array([0.0, 2.6, 12.0]), target=np.array([0.0, 2.3, 0.0]), visible_height=6.4
+)
+
+LIGHTING = Lighting(
+    key=DirectionalLight(
+        direction=normalize(np.array([-0.6, 0.8, 0.8])), color=np.array([1.0, 0.92, 0.78]) * 0.75
+    ),
+    fill=DirectionalLight(
+        direction=normalize(np.array([0.9, 0.2, 0.3])), color=np.array([0.5, 0.6, 1.0]) * 0.25
+    ),
+    ambient=np.array([0.10, 0.10, 0.16]),
+)
 
 ARTWORK = Scene(
     duration=DURATION,

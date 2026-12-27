@@ -92,12 +92,12 @@ LEAVES = (
     Leaf(tip=(-1.15, 1.55, 0.55), half_width=0.22),
     Leaf(tip=(1.18, 1.52, 0.55), half_width=0.22),
 )
-LEAF_SPREAD = 0.8
+LEAF_STAGGER = 0.8
 
 
 def leaf_clouds(time: float) -> Iterator[Cloud]:
     for index, leaf in enumerate(LEAVES):
-        growth = float(staggered(LEAFING.progress(time), index / len(LEAVES), LEAF_SPREAD))
+        growth = float(staggered(LEAFING.progress(time), index / len(LEAVES), LEAF_STAGGER))
         if growth > 0:
             yield leaf_cloud(leaf, growth)
 

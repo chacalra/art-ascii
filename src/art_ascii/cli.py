@@ -7,8 +7,8 @@ from art_ascii.engine.scene import Scene, draw_frame
 from art_ascii.engine.video import encode_video, h264, webp
 
 
-def save_still(artwork: Scene, path: Path) -> None:
-    draw_frame(artwork, artwork.still_time).save(path)
+def save_still(scene: Scene, path: Path) -> None:
+    draw_frame(scene, scene.still_time).save(path)
 
 
 OUTPUT_DIRECTORY = Path("output")

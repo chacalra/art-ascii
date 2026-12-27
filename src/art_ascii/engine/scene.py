@@ -1,5 +1,3 @@
-"""A scene, and the function that draws one frame of it."""
-
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
@@ -13,7 +11,6 @@ from art_ascii.engine.render import Camera, Lighting, Points, Render, rasterize,
 
 
 def keep_in_place(cloud: Cloud, color: Array, _time: float) -> Points:
-    """Leave every point where it was modeled."""
     return Points(cloud.position, color)
 
 

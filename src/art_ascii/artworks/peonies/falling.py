@@ -1,4 +1,4 @@
-"""Every petal that falls: from the flowers, in the rain, and in the burst when the bow is tied."""
+"""Petals and leaves that fall: from the bouquet, in the rain, and when the bow is tied."""
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace

@@ -92,7 +92,8 @@ def choose_glyphs(density: Array, render: Render) -> Array:
 
 def draw_ascii(render: Render, medium: Medium) -> Image.Image:
     style = medium(display_color(cell_mean(render.color)))
-    ink = glyph_atlas()[choose_glyphs(style.density, render)][..., None]
+    chosen = choose_glyphs(style.density, render)
+    ink = glyph_atlas()[chosen][..., None]
     character = style.character_color[:, :, None, None, :]
     background = style.background_color[:, :, None, None, :]
     # Shaped (row, column, cell height, cell width, color channel).

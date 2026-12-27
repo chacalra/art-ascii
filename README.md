@@ -43,7 +43,7 @@ uv run art-ascii peonies 1080p     # output/peonies/1080p.mp4
 The gallery is open to other people's artworks, and they do not have to be flowers. Each one
 is a folder in [`artworks/`](src/art_ascii/artworks) that the program finds by itself, so you
 do not edit any other code. The [daisy](src/art_ascii/artworks/daisy/__init__.py) is the
-shortest, one file of about 120 lines. Copy it and change it:
+shortest, and fits in one file. Copy it and change it:
 
 ```sh
 cp -r src/art_ascii/artworks/daisy src/art_ascii/artworks/my_artwork

@@ -11,6 +11,7 @@ from art_ascii.engine.surfaces import Curve
 from art_ascii.engine.timing import staggered
 
 SPROUT_SPREAD = 0.5
+WITHOUT_HEIGHT = np.array([1.0, 0.0, 1.0])
 
 WAIST = np.array([0.0, 1.30, 0.10])
 WAIST_SPREAD = 0.10
@@ -63,13 +64,13 @@ PEONIES = (
 
 def upper_stem(peony: Peony) -> Curve:
     flower = np.array(peony.center)
-    waist = WAIST + WAIST_SPREAD * flower * (1 - UP)
+    waist = WAIST + WAIST_SPREAD * flower * WITHOUT_HEIGHT
     return Curve(start=waist, control=waist + UPPER_STEM_RISE * UP, end=flower)
 
 
 def lower_stem(peony: Peony) -> Curve:
     waist = upper_stem(peony).start
-    ground = (WAIST + STEM_CROSSING * np.array(peony.center)) * (1 - UP)
+    ground = (WAIST + STEM_CROSSING * np.array(peony.center)) * WITHOUT_HEIGHT
     end = ground + STEM_END_HEIGHT * UP
     return Curve(start=waist, control=(waist + end) / 2, end=end)
 

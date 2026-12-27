@@ -6,11 +6,28 @@ from functools import cache
 
 import numpy as np
 
-from art_ascii.artworks.tulips.timeline import BLOOM, BREEZE, SPROUT, STILL_TIME
+from art_ascii.artworks.tulips.timeline import BLOOM, BREEZE, SPROUT, time_from_still
 from art_ascii.engine.canvas import Color
 from art_ascii.engine.cloud import Cloud, cloud_from_grid
-from art_ascii.engine.geometry import FULL_TURN, RIGHT, UP, cylindrical, lerp, mix, scaled
-from art_ascii.engine.surfaces import Curve, basis_along, blade_grid, parameter_grid, strip, tube
+from art_ascii.engine.geometry import (
+    FULL_TURN,
+    RIGHT,
+    UP,
+    cylindrical,
+    horizontal_direction,
+    lerp,
+    mix,
+    scaled,
+)
+from art_ascii.engine.surfaces import (
+    Curve,
+    basis_along,
+    blade_grid,
+    parameter_grid,
+    sine_arch,
+    strip_grid,
+    tube_grid,
+)
 from art_ascii.engine.timing import ease, staggered
 
 CLAY = np.array([0.72, 0.27, 0.12])
@@ -61,7 +78,7 @@ class Leaf:
     azimuth: float
     reach: float
     height: float
-    width: float
+    half_width: float
 
 
 TULIPS = (
@@ -75,20 +92,20 @@ TULIPS = (
 )
 
 LEAVES = (
-    Leaf(azimuth=0.15, reach=1.35, height=1.25, width=0.19),
-    Leaf(azimuth=0.75, reach=0.95, height=0.70, width=0.18),
-    Leaf(azimuth=2.40, reach=1.00, height=0.75, width=0.18),
-    Leaf(azimuth=3.05, reach=1.40, height=1.15, width=0.19),
-    Leaf(azimuth=3.90, reach=0.90, height=1.90, width=0.17),
-    Leaf(azimuth=4.70, reach=0.40, height=2.20, width=0.16),
-    Leaf(azimuth=5.60, reach=0.95, height=1.95, width=0.17),
+    Leaf(azimuth=0.15, reach=1.35, height=1.25, half_width=0.19),
+    Leaf(azimuth=0.75, reach=0.95, height=0.70, half_width=0.18),
+    Leaf(azimuth=2.40, reach=1.00, height=0.75, half_width=0.18),
+    Leaf(azimuth=3.05, reach=1.40, height=1.15, half_width=0.19),
+    Leaf(azimuth=3.90, reach=0.90, height=1.90, half_width=0.17),
+    Leaf(azimuth=4.70, reach=0.40, height=2.20, half_width=0.16),
+    Leaf(azimuth=5.60, reach=0.95, height=1.95, half_width=0.17),
 )
 
 
 @dataclass(frozen=True)
 class Growth:
-    height: float
-    bloom: float
+    sprouted: float
+    bloomed: float
 
 
 POT_RADII, POT_HEIGHTS = np.array(
@@ -155,8 +172,8 @@ STEM_RADIUS = 0.042
 
 
 def stem_cloud(tulip: Tulip, growth: Growth) -> Cloud:
-    grid = tube(
-        stem_curve(tulip), STEM_RADIUS * growth.height, STEM_SAMPLES, fraction=growth.height
+    grid = tube_grid(
+        stem_curve(tulip), STEM_RADIUS * growth.sprouted, STEM_SAMPLES, fraction=growth.sprouted
     )
     return cloud_from_grid(grid, STEM_GREEN, translucency=0.2)
 
@@ -175,11 +192,11 @@ BUD_OPENNESS = -0.50
 
 def petal_cloud(tulip: Tulip, growth: Growth, whorl: Whorl, azimuth: float) -> Cloud:
     along, sideways = blade_grid(PETAL_SAMPLES)
-    size = growth.height * lerp(BUD_SIZE, 1, growth.bloom)
-    width = size * lerp(BUD_WIDTH, 1, growth.bloom)
-    openness = lerp(BUD_OPENNESS, tulip.openness, growth.bloom)
+    size = growth.sprouted * lerp(BUD_SIZE, 1, growth.bloomed)
+    width = size * lerp(BUD_WIDTH, 1, growth.bloomed)
+    openness = lerp(BUD_OPENNESS, tulip.openness, growth.bloomed)
 
-    cup = np.sin(np.pi * (0.03 + 0.70 * along**0.72)) ** 0.85
+    cup = sine_arch(0.03 + 0.70 * along**0.72) ** 0.85
     flare = openness * along**3
     edge_curl = 0.07 * sideways**2 * along
     midrib = MIDRIB_DEPTH * np.exp(-((sideways / MIDRIB_WIDTH) ** 2)) * along
@@ -190,9 +207,8 @@ def petal_cloud(tulip: Tulip, growth: Growth, whorl: Whorl, azimuth: float) -> C
     height = size * CUP_HEIGHT * whorl.height_scale * along
 
     curve = stem_curve(tulip)
-    stem_end = growth.height
     upright = cylindrical(radius, angle, height)
-    grid = curve.point(stem_end) + upright @ basis_along(curve.direction(stem_end))
+    grid = curve.point(growth.sprouted) + upright @ basis_along(curve.direction(growth.sprouted))
 
     veins = 1 - VEIN_DARKNESS * np.cos(sideways * 20) ** 2 * along
     dark_rim = 1 - RIM_DARKNESS * np.abs(sideways) ** 5
@@ -207,8 +223,8 @@ TULIP_SPREAD = 0.6
 
 def tulip_clouds(tulip: Tulip, time: float) -> Iterator[Cloud]:
     growth = Growth(
-        height=float(staggered(SPROUT.progress(time), tulip.delay, TULIP_SPREAD)),
-        bloom=float(staggered(BLOOM.progress(time), tulip.delay, TULIP_SPREAD)),
+        sprouted=float(staggered(SPROUT.progress(time), tulip.delay, TULIP_SPREAD)),
+        bloomed=float(staggered(BLOOM.progress(time), tulip.delay, TULIP_SPREAD)),
     )
     yield stem_cloud(tulip, growth)
     for whorl in WHORLS:
@@ -225,7 +241,7 @@ LEAF_TIP_RISE = 0.82
 
 def leaf_cloud(leaf: Leaf, time: float) -> Cloud:
     along, sideways = blade_grid(LEAF_SAMPLES)
-    outward = np.array([np.cos(leaf.azimuth), 0.0, np.sin(leaf.azimuth)])
+    outward = horizontal_direction(leaf.azimuth)
     lateral = np.cross(UP, outward)
     growth = ease(SPROUT.progress(time))
 
@@ -237,8 +253,8 @@ def leaf_cloud(leaf: Leaf, time: float) -> Cloud:
         + leaf.height * LEAF_CONTROL_RISE * UP,
         end=root + leaf.reach * outward + leaf.height * LEAF_TIP_RISE * UP,
     )
-    half_width = growth * leaf.width * np.sin(np.pi * (0.10 + 0.90 * along) ** 0.8)
-    blade_strip = strip(spine.point(along * growth), lateral, half_width, sideways)
+    half_width = growth * leaf.half_width * sine_arch((0.10 + 0.90 * along) ** 0.8)
+    blade_strip = strip_grid(spine.point(along * growth), lateral, half_width, sideways)
     fold = scaled(UP, 0.55 * half_width * np.abs(sideways))
     veins = 1 - 0.25 * np.cos(sideways * 16) ** 2
     return cloud_from_grid(blade_strip + fold, scaled(LEAF_GREEN, veins), translucency=0.4)
@@ -253,7 +269,7 @@ FLUTTER_RATE = 4.1
 def sway(cloud: Cloud, time: float) -> Cloud:
     """Bend the plant sideways in the breeze, more the higher it is above the soil."""
     x, y, _ = cloud.position.T
-    elapsed = time - STILL_TIME
+    elapsed = time_from_still(time)
     gust = np.sin(BREEZE_RATE * elapsed)
     flutter = FLUTTER_AMPLITUDE * np.cos(1.7 * x) * np.sin(FLUTTER_RATE * elapsed)
     strength = BREEZE_AMPLITUDE * ease(BREEZE.progress(time))

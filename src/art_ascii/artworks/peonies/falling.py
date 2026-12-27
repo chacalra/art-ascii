@@ -16,7 +16,7 @@ from art_ascii.artworks.peonies.timeline import (
 from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud, cloud_from_grid
 from art_ascii.engine.geometry import FULL_TURN, UP, lerp, normalize
-from art_ascii.engine.surfaces import blade_grid
+from art_ascii.engine.surfaces import blade_grid, sine_arch
 from art_ascii.engine.timing import ease
 
 SAMPLES = (44, 44)
@@ -53,7 +53,7 @@ def petal_clouds(
     if size == 0:
         return
     along, sideways = blade_grid(SAMPLES)
-    outline = np.sin(np.pi * (0.06 + 0.84 * along)) ** 0.6
+    outline = sine_arch(0.06 + 0.84 * along) ** 0.6
     lengthwise = 2 * along - 1
     cup = 0.5 * (sideways**2 + lengthwise**2)
     shell = np.stack([0.8 * sideways * outline, cup, lengthwise], axis=-1)
@@ -68,8 +68,8 @@ RAIN_HALF_WIDTH = 2.5
 RAIN_FAR_Z, RAIN_NEAR_Z = -2.6, 2.8
 FAST_SHARE = 0.4
 SLOW_FALLS_PER_LOOP, FAST_FALLS_PER_LOOP = 1, 2
-SWINGS_PER_LOOP = (6, 11)
-TURNS_PER_LOOP = (1, 5)
+SWINGS_PER_LOOP = (6, 10)
+TURNS_PER_LOOP = (1, 4)
 
 
 def rain_clouds(time: float) -> Iterator[Cloud]:
@@ -88,15 +88,15 @@ def rain_clouds(time: float) -> Iterator[Cloud]:
                 lerp(RAIN_FAR_Z, RAIN_NEAR_Z, nearness),
             ]
         )
-        rocking = FULL_TURN * random.integers(*SWINGS_PER_LOOP) * loop
-        turning = FULL_TURN * random.integers(*TURNS_PER_LOOP) * loop
+        rocking = FULL_TURN * random.integers(*SWINGS_PER_LOOP, endpoint=True) * loop
+        turning = FULL_TURN * random.integers(*TURNS_PER_LOOP, endpoint=True) * loop
         yield from petal_clouds(petal, pivot, rocking, turning, time)
 
 
 BURST_SEED = 34
 BURST_COUNT = 16
 BURST_DISTANCE = np.array([2.1, 1.7, 1.4])
-BURST_SPEED = 0.85
+BURST_FALL_SPEED = 0.85
 BURST_RATES = (2.0, 3.4)
 
 
@@ -109,7 +109,7 @@ def burst_clouds(time: float) -> Iterator[Cloud]:
     for _ in range(BURST_COUNT):
         petal = random_petal(random, thrown * random.uniform(FAR_SIZE, NEAR_SIZE))
         spread = BURST_DISTANCE * normalize(random.normal(size=3))
-        pivot = BOUQUET_CENTER + thrown * spread - BURST_SPEED * elapsed * thrown * UP
+        pivot = BOUQUET_CENTER + thrown * spread - BURST_FALL_SPEED * elapsed * thrown * UP
         rate = random.uniform(*BURST_RATES)
         yield from petal_clouds(petal, pivot, rate * elapsed, elapsed, time)
 

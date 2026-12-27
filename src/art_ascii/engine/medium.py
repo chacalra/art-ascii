@@ -1,5 +1,6 @@
 """Choose the character density and the colors of each cell."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -20,6 +21,9 @@ class CellStyle:
     density: Array
     character_color: Array
     background_color: Array
+
+
+type Medium = Callable[[Array], CellStyle]
 
 
 def light_on_black(cell_color: Array) -> CellStyle:

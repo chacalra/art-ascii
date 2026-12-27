@@ -6,10 +6,16 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from art_ascii.artworks.peonies.bouquet import WAIST
-from art_ascii.artworks.peonies.timeline import MESSAGE, PETALS_RETURN, SHEDDING, STILL_TIME, TIE
+from art_ascii.artworks.peonies.timeline import (
+    MESSAGE_REVEAL,
+    PETALS_RETURN,
+    SHEDDING,
+    TIE,
+    time_from_still,
+)
 from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud
-from art_ascii.engine.geometry import RIGHT, UP, normalize, rotation, scaled
+from art_ascii.engine.geometry import RIGHT, UP, horizontal_direction, normalize, rotation, scaled
 from art_ascii.engine.timing import presence
 
 
@@ -39,7 +45,7 @@ MESSAGE_FADE = 0.55
 
 def visibility_above_message(height: float, time: float) -> float:
     """Petals vanish before they reach the message while it is shown."""
-    shown = presence(MESSAGE, PETALS_RETURN, time)
+    shown = presence(MESSAGE_REVEAL, PETALS_RETURN, time)
     above = float(np.clip((height - MESSAGE_TOP) / MESSAGE_FADE, 0, 1))
     return 1 - shown * (1 - above)
 
@@ -52,7 +58,7 @@ MAX_HEADING_ANGLE = 0.7
 def random_swing(random: np.random.Generator) -> Swing:
     heading = random.uniform(-MAX_HEADING_ANGLE, MAX_HEADING_ANGLE)
     return Swing(
-        heading=np.array([np.cos(heading), 0.0, np.sin(heading)]),
+        heading=horizontal_direction(heading),
         angle=random.uniform(*SWING_ANGLES),
         length=random.uniform(*SWING_LENGTHS),
     )
@@ -100,7 +106,7 @@ TUG_DECAY = 2.6
 def sway(cloud: Cloud, time: float) -> Cloud:
     """Lean everything above the waist sideways, more the higher it is."""
     since_tug = max(time - TIE.end, 0)
-    breeze = BREEZE_AMPLITUDE * np.sin(BREEZE_RATE * (time - STILL_TIME))
+    breeze = BREEZE_AMPLITUDE * np.sin(BREEZE_RATE * time_from_still(time))
     tug = TUG_AMPLITUDE * np.exp(-TUG_DECAY * since_tug) * np.sin(TUG_RATE * since_tug)
     height = np.maximum(cloud.position[:, 1] - WAIST[1], 0)
     lean = scaled(RIGHT, height * (breeze + tug))

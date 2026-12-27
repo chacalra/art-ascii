@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from art_ascii.artworks.peonies.timeline import DAWN, DUSK, MESSAGE, MESSAGE_END
+from art_ascii.artworks.peonies.timeline import DAWN, DUSK, MESSAGE_END, MESSAGE_REVEAL
 from art_ascii.engine.canvas import RENDER_HEIGHT, RENDER_WIDTH
 from art_ascii.engine.geometry import mix
 from art_ascii.engine.message import Message
@@ -21,10 +21,10 @@ SUN_FROM_TOP = 0.38
 SUN_RADIUS = 0.22
 
 INK = np.array([0.020, 0.000, 0.018])
-DEDICATION = Message(text="for you!", size=0.1125, from_top=0.872)
+MESSAGE = Message(text="for you!", size=0.1125, from_top=0.872)
 
 
-def sky(base: Render, time: float) -> Render:
+def draw_sky(base: Render, time: float) -> Render:
     rows, columns = np.mgrid[:RENDER_HEIGHT, :RENDER_WIDTH]
     from_top = rows / RENDER_HEIGHT
     side = (columns - RENDER_WIDTH / 2) / RENDER_HEIGHT
@@ -36,6 +36,6 @@ def sky(base: Render, time: float) -> Render:
     return replace(base, color=np.where(is_sky, mix(gradient, SUN_COLOR, sun), base.color))
 
 
-def dedication(base: Render, time: float) -> Render:
-    coverage = DEDICATION.coverage(presence(MESSAGE, MESSAGE_END, time))
+def draw_message(base: Render, time: float) -> Render:
+    coverage = MESSAGE.coverage(presence(MESSAGE_REVEAL, MESSAGE_END, time))
     return replace(base, color=mix(base.color, INK, coverage))

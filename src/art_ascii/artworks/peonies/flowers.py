@@ -42,22 +42,22 @@ class Layer:
 
     petals: int
     length: float
-    width: float
+    half_width: float
     base_angle: float
     tip_angle: float
     ruffle: float
 
 
-SEPALS = Layer(petals=4, length=0.62, width=0.30, base_angle=1.75, tip_angle=1.30, ruffle=0.0)
+SEPALS = Layer(petals=4, length=0.62, half_width=0.30, base_angle=1.75, tip_angle=1.30, ruffle=0.0)
 SKIRT = (
-    Layer(petals=7, length=1.18, width=0.56, base_angle=1.70, tip_angle=1.50, ruffle=0.060),
-    Layer(petals=7, length=1.05, width=0.50, base_angle=1.60, tip_angle=0.95, ruffle=0.055),
+    Layer(petals=7, length=1.18, half_width=0.56, base_angle=1.70, tip_angle=1.50, ruffle=0.060),
+    Layer(petals=7, length=1.05, half_width=0.50, base_angle=1.60, tip_angle=0.95, ruffle=0.055),
 )
 BALL = (
-    Layer(petals=7, length=1.02, width=0.40, base_angle=1.50, tip_angle=-0.10, ruffle=0.050),
-    Layer(petals=7, length=1.06, width=0.36, base_angle=1.28, tip_angle=-0.35, ruffle=0.050),
-    Layer(petals=6, length=1.04, width=0.28, base_angle=0.95, tip_angle=-0.45, ruffle=0.050),
-    Layer(petals=5, length=0.98, width=0.20, base_angle=0.60, tip_angle=-0.40, ruffle=0.045),
+    Layer(petals=7, length=1.02, half_width=0.40, base_angle=1.50, tip_angle=-0.10, ruffle=0.050),
+    Layer(petals=7, length=1.06, half_width=0.36, base_angle=1.28, tip_angle=-0.35, ruffle=0.050),
+    Layer(petals=6, length=1.04, half_width=0.28, base_angle=0.95, tip_angle=-0.45, ruffle=0.050),
+    Layer(petals=5, length=0.98, half_width=0.20, base_angle=0.60, tip_angle=-0.40, ruffle=0.045),
 )
 
 
@@ -78,7 +78,7 @@ def place_on_stem(peony: Peony, upright: Array) -> Array:
     return np.array(peony.center) + peony.size * upright @ basis_along(axis)
 
 
-def arc(base: float, tip: float, traveled: Array) -> tuple[Array, Array]:
+def arc_profile(base: float, tip: float, traveled: Array) -> tuple[Array, Array]:
     """Radius and height of a unit arc whose angle from the axis goes from base to tip."""
     bend = tip - base
     angle = base + bend * traveled
@@ -99,14 +99,14 @@ def petal_cloud(
     outline = 1 - 0.30 * np.abs(sideways) ** 2.6 - notch + scallops
     traveled = along * outline
 
-    base = np.interp(peony.opening, (0, 1), (BUD_BASE_ANGLE, layer.base_angle + tilt))
-    tip = np.interp(peony.opening, (0, 1), (BUD_TIP_ANGLE, layer.tip_angle + tilt))
-    outward, upward = arc(base, tip, traveled)
+    base = lerp(BUD_BASE_ANGLE, layer.base_angle + tilt, peony.opening)
+    tip = lerp(BUD_TIP_ANGLE, layer.tip_angle + tilt, peony.opening)
+    outward, upward = arc_profile(base, tip, traveled)
     ruffle = layer.ruffle * traveled**2
     radius = CORE_RADIUS + length * outward + ruffle * np.sin(5 * sideways + phase)
     height = length * upward + ruffle * np.cos(6 * sideways + phase)
 
-    half_width = layer.width * (0.25 + 0.75 * traveled**0.7)
+    half_width = layer.half_width * (0.25 + 0.75 * traveled**0.7)
     wrap = sideways * half_width / np.maximum(radius, MIN_WRAP_RADIUS)
     upright = cylindrical(radius, azimuth + wrap, height)
     return cloud_from_grid(

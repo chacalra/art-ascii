@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 
-from art_ascii.artworks.tulips.overlays import dedication, fireflies
+from art_ascii.artworks.tulips.overlays import draw_fireflies, draw_message
 from art_ascii.artworks.tulips.plant import plant_clouds
 from art_ascii.artworks.tulips.room import room_clouds
 from art_ascii.artworks.tulips.stage import CAMERA, LIGHTING, arrange
@@ -26,7 +26,7 @@ ARTWORK = artwork_from_scene(
         lighting=LIGHTING,
         clouds=clouds,
         arrange=arrange,
-        overlays=(fireflies, dedication),
+        overlays=(draw_fireflies, draw_message),
         medium=light_on_black,
     )
 )

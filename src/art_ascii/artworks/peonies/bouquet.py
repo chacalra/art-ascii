@@ -89,12 +89,12 @@ def lower_stem(peony: Peony) -> Curve:
     return Curve(start=waist, control=(waist + end) / 2, end=end)
 
 
-SPROUT_SPREAD = 0.5
+SPROUT_STAGGER = 0.5
 
 
 def stem_growth(peony: Peony, time: float) -> float:
     """How far up its stem the flower has grown, from 0 to 1."""
-    return float(staggered(SPROUT.progress(time), peony.delay, SPROUT_SPREAD))
+    return float(staggered(SPROUT.progress(time), peony.delay, SPROUT_STAGGER))
 
 
 BREEZE_AMPLITUDE, BREEZE_RATE = 0.022, 1.3

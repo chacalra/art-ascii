@@ -1,5 +1,3 @@
-"""Peony petals, from bud to open flower."""
-
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
@@ -104,15 +102,15 @@ def layer_clouds(
 BUD_SCALE = 0.45
 
 
-def growing_peony(peony: Peony, sprouted: float, bloomed: float) -> Peony:
+def growing_peony(peony: Peony, growth: float, bloomed: float) -> Peony:
     """The flower on its way up the stem, still small while it is a bud."""
-    center = upper_stem(peony).point(sprouted)
-    scale = sprouted * lerp(BUD_SCALE, 1, bloomed)
+    center = upper_stem(peony).point(growth)
+    scale = growth * lerp(BUD_SCALE, 1, bloomed)
     return replace(peony, center=tuple(center), size=peony.size * scale)
 
 
-BLOOM_SPREAD = 0.9
-LAYER_SPREAD = 1.0
+BLOOM_STAGGER = 0.9
+LAYER_STAGGER = 1.0
 SEPALS = Layer(petals=4, length=0.62, half_width=0.30, base_angle=1.75, tip_angle=1.30, ruffle=0.0)
 SKIRT = (
     Layer(petals=7, length=1.18, half_width=0.56, base_angle=1.70, tip_angle=1.50, ruffle=0.060),
@@ -127,17 +125,17 @@ BALL = (
 
 
 def peony_clouds(peony: Peony, time: float) -> Iterator[Cloud]:
-    sprouted = stem_growth(peony, time)
-    if sprouted == 0:
+    growth = stem_growth(peony, time)
+    if growth == 0:
         return
-    bloomed = float(staggered(BLOOM.progress(time), peony.delay, BLOOM_SPREAD))
-    current = growing_peony(peony, sprouted, bloomed)
+    bloomed = float(staggered(BLOOM.progress(time), peony.delay, BLOOM_STAGGER))
+    current = growing_peony(peony, growth, bloomed)
     random = np.random.default_rng(peony.seed)
     yield from layer_clouds(current, SEPALS, SEPAL_GREEN, random)
 
     layers = SKIRT + BALL
     for index, layer in enumerate(layers):
-        unfolded = float(staggered(bloomed, index / (len(layers) - 1), LAYER_SPREAD))
+        unfolded = float(staggered(bloomed, index / (len(layers) - 1), LAYER_STAGGER))
         opened = replace(current, opening=peony.opening * unfolded)
         yield from layer_clouds(opened, layer, peony.palette, random)
 

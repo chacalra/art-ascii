@@ -36,7 +36,7 @@ def loose_state(count: int) -> LooseState:
 LOOSE_SHARE = 0.0012
 LOOSE_GLOW = 7.0
 DRIFT = 0.12
-SPREAD = 1.2
+STAGGER = 1.2
 DISTANCE_WEIGHT = 0.7
 
 
@@ -54,7 +54,7 @@ class Scatter:
         state = loose_state(len(cloud.position))
         distance = np.linalg.norm(cloud.position - self.center, axis=1) / self.radius
         delay = DISTANCE_WEIGHT * np.minimum(distance, 1) + (1 - DISTANCE_WEIGHT) * state.jitter
-        gathered = staggered(progress, delay, SPREAD)
+        gathered = staggered(progress, delay, STAGGER)
         # While loose, only LOOSE_SHARE of the points are drawn. The share grows to all of
         # them by equal factors, so that the image gains light evenly.
         visible = state.rank < LOOSE_SHARE ** (1 - gathered)

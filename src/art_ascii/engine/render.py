@@ -27,7 +27,7 @@ class Camera:
     visible_height: float
 
     def project(self, position: Array) -> tuple[Array, Array, Array]:
-        """Image column, image row and depth of each position, in render samples."""
+        """Column and row in the image, in render samples, and depth, in scene units."""
         backward_axis = self.eye - self.target
         focal_length = RENDER_HEIGHT * np.linalg.norm(backward_axis) / self.visible_height
         right, up, backward = view_basis(normalize(backward_axis)) @ (position - self.eye).T
@@ -70,7 +70,7 @@ SHADOW_BIAS = 0.05
 SHADOW_OFFSETS = tuple((dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
 
 
-def visibility(position: Array, direction: Array) -> Array:
+def light_reaching(position: Array, direction: Array) -> Array:
     """How much light from the direction reaches each position, from 0 to 1."""
     if len(position) == 0:
         return np.empty(0)
@@ -100,7 +100,7 @@ def shade(cloud: Cloud, lighting: Lighting, camera: Camera) -> Array:
     faces_away = np.sum(cloud.normal * toward_eye, axis=1) < 0
     normal = np.where(faces_away[:, None], -cloud.normal, cloud.normal)
 
-    key_visibility = visibility(cloud.position, lighting.key.direction)
+    key_visibility = light_reaching(cloud.position, lighting.key.direction)
     key = received_light(lighting.key, normal, cloud.translucency) * key_visibility
     fill = received_light(lighting.fill, normal, cloud.translucency)
     directed = key[:, None] * lighting.key.color + fill[:, None] * lighting.fill.color

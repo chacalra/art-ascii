@@ -18,12 +18,12 @@ def ease[Amount: (float, Array)](progress: Amount) -> Amount:
     return progress * progress * (3 - 2 * progress)
 
 
-def staggered(progress: float, delay: Array | float, spread: float) -> Array:
+def staggered(progress: float, delay: Array | float, stagger: float) -> Array:
     """Eased progress of one part of a group: delay 0 goes first and delay 1 goes last.
 
-    With spread 0 all the parts move together; the larger it is, the less they overlap.
+    With stagger 0 all the parts move together; the larger it is, the less they overlap.
     """
-    return ease(np.clip(progress * (1 + spread) - spread * delay, 0, 1))
+    return ease(np.clip(progress * (1 + stagger) - stagger * delay, 0, 1))
 
 
 def presence(arrival: Span, departure: Span, time: float) -> float:

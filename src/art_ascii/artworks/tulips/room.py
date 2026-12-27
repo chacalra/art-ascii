@@ -1,5 +1,3 @@
-"""The window, the sill and the night sky."""
-
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache

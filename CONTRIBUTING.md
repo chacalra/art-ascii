@@ -16,8 +16,7 @@ New artworks are welcome, and so are fixes to the engine.
 
 3. Add the movement. `clouds(time)` returns the points at that moment. In a loop, the last
    moment has to be equal to the first: use whole turns of `np.sin` and `np.cos`, or have
-   everything leave before the end. `pytest` compares the two. If your video plays only once,
-   use `artwork_from_scene(scene, loops=False)`.
+   everything leave before the end. `pytest` compares the two.
 
    Frames are drawn in several processes, so pass `Scene` functions defined with `def` at the
    top level of a file, not lambdas.
@@ -60,16 +59,14 @@ raise the samples of its grid.
 | `geometry.py` | Rotate, mix and wrap points around an axis |
 | `cloud.py` | Turn a surface into points with color, gloss and translucency |
 | `render.py` | Set the camera and the lights |
-| `scene.py` | Describe the scene: its points, camera, lights and medium |
-| `artwork.py` | Turn the scene, or your own drawing function, into the `ARTWORK` |
+| `scene.py` | Describe the scene, which is the `ARTWORK`: its points, camera, lights and medium |
 | `medium.py` | Choose light on black, like the tulips, or ink on paper, like the peonies |
 | `timing.py` | Decide when things start and end, and ease them |
 | `message.py` | Write handwritten text over the scene |
 | `scatter.py` | Gather the scene out of loose points |
 
 `Scene` also takes `overlays`, to draw a background or text over the image, and `arrange`, to
-move the points after they are lit. If a scene is not enough, define your own `Artwork` with a
-function that draws each moment.
+move the points after they are lit.
 
 ## Rules
 

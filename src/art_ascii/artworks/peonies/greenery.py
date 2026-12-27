@@ -9,9 +9,10 @@ from art_ascii.artworks.peonies.bouquet import (
     PEONIES,
     lower_stem,
     stem_growth,
+    sway,
     upper_stem,
 )
-from art_ascii.artworks.peonies.motion import shed, sway
+from art_ascii.artworks.peonies.falling import shed
 from art_ascii.artworks.peonies.timeline import LEAFING, STEM_RETREAT
 from art_ascii.engine.cloud import Cloud, cloud_from_grid
 from art_ascii.engine.geometry import normalize, scaled
@@ -25,9 +26,6 @@ from art_ascii.engine.surfaces import (
 )
 from art_ascii.engine.timing import ease, staggered
 
-STEM_GREEN = np.array([0.17, 0.32, 0.10])
-LEAF_GREEN = np.array([0.13, 0.30, 0.15])
-
 
 @dataclass(frozen=True)
 class Leaf:
@@ -35,26 +33,7 @@ class Leaf:
     half_width: float
 
 
-LEAVES = (
-    Leaf(tip=(-0.95, 4.75, 0.05), half_width=0.30),
-    Leaf(tip=(0.98, 4.80, 0.05), half_width=0.30),
-    Leaf(tip=(-1.75, 3.25, 0.35), half_width=0.32),
-    Leaf(tip=(1.78, 3.30, 0.35), half_width=0.32),
-    Leaf(tip=(-2.05, 5.05, -0.30), half_width=0.21),
-    Leaf(tip=(-1.62, 5.55, -0.45), half_width=0.18),
-    Leaf(tip=(-0.30, 6.02, -0.45), half_width=0.18),
-    Leaf(tip=(0.42, 6.08, -0.45), half_width=0.18),
-    Leaf(tip=(1.75, 5.62, -0.45), half_width=0.19),
-    Leaf(tip=(2.10, 5.05, -0.30), half_width=0.20),
-    Leaf(tip=(-2.12, 2.90, 0.10), half_width=0.20),
-    Leaf(tip=(2.12, 2.95, 0.10), half_width=0.20),
-    Leaf(tip=(-1.80, 1.95, 0.40), half_width=0.24),
-    Leaf(tip=(1.82, 1.92, 0.40), half_width=0.24),
-    Leaf(tip=(-1.15, 1.55, 0.55), half_width=0.22),
-    Leaf(tip=(1.18, 1.52, 0.55), half_width=0.22),
-)
-
-
+STEM_GREEN = np.array([0.17, 0.32, 0.10])
 STEM_RADIUS = 0.045
 STEM_SAMPLES = (300, 36)
 
@@ -73,6 +52,7 @@ def stem_clouds(time: float) -> Iterator[Cloud]:
             yield stem_cloud(lower_stem(peony), growth)
 
 
+LEAF_GREEN = np.array([0.13, 0.30, 0.15])
 LEAF_SAMPLES = (260, 80)
 LEAF_ROOT_POSITION = 0.45
 LEAF_DROOP = 0.30
@@ -94,6 +74,24 @@ def leaf_cloud(leaf: Leaf, growth: float) -> Cloud:
     return cloud_from_grid(grid, scaled(LEAF_GREEN, ribs * midrib), translucency=0.35, gloss=0.10)
 
 
+LEAVES = (
+    Leaf(tip=(-0.95, 4.75, 0.05), half_width=0.30),
+    Leaf(tip=(0.98, 4.80, 0.05), half_width=0.30),
+    Leaf(tip=(-1.75, 3.25, 0.35), half_width=0.32),
+    Leaf(tip=(1.78, 3.30, 0.35), half_width=0.32),
+    Leaf(tip=(-2.05, 5.05, -0.30), half_width=0.21),
+    Leaf(tip=(-1.62, 5.55, -0.45), half_width=0.18),
+    Leaf(tip=(-0.30, 6.02, -0.45), half_width=0.18),
+    Leaf(tip=(0.42, 6.08, -0.45), half_width=0.18),
+    Leaf(tip=(1.75, 5.62, -0.45), half_width=0.19),
+    Leaf(tip=(2.10, 5.05, -0.30), half_width=0.20),
+    Leaf(tip=(-2.12, 2.90, 0.10), half_width=0.20),
+    Leaf(tip=(2.12, 2.95, 0.10), half_width=0.20),
+    Leaf(tip=(-1.80, 1.95, 0.40), half_width=0.24),
+    Leaf(tip=(1.82, 1.92, 0.40), half_width=0.24),
+    Leaf(tip=(-1.15, 1.55, 0.55), half_width=0.22),
+    Leaf(tip=(1.18, 1.52, 0.55), half_width=0.22),
+)
 LEAF_SPREAD = 0.8
 
 

@@ -5,8 +5,9 @@ from dataclasses import dataclass, fields
 
 import numpy as np
 
-from art_ascii.engine.canvas import Array
-from art_ascii.engine.geometry import normalize
+from art_ascii.engine.geometry import Array, normalize
+
+type Color = tuple[float, float, float]
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,7 @@ def cloud_from_grid(
     )
 
 
-NOTHING = Cloud(
+EMPTY_CLOUD = Cloud(
     position=np.empty((0, 3)),
     normal=np.empty((0, 3)),
     albedo=np.empty((0, 3)),
@@ -53,7 +54,7 @@ NOTHING = Cloud(
 
 
 def merge(clouds: Iterable[Cloud]) -> Cloud:
-    parts = [NOTHING, *clouds]
+    parts = [EMPTY_CLOUD, *clouds]
     columns = {
         field.name: np.concatenate([getattr(part, field.name) for part in parts])
         for field in fields(Cloud)

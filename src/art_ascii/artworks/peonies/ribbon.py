@@ -13,9 +13,17 @@ from art_ascii.artworks.peonies.timeline import (
     UNTIE,
     time_from_still,
 )
-from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud, cloud_from_grid
-from art_ascii.engine.geometry import FULL_TURN, UP, cylindrical, lerp, mix, normalize, scaled
+from art_ascii.engine.geometry import (
+    FULL_TURN,
+    UP,
+    Array,
+    cylindrical,
+    lerp,
+    mix,
+    normalize,
+    scaled,
+)
 from art_ascii.engine.surfaces import blade_grid, parameter_grid, sine_arch, strip_grid
 from art_ascii.engine.timing import Span, ease, staggered
 
@@ -23,7 +31,6 @@ SATIN = np.array([0.46, 0.005, 0.07])
 GLOSS = 0.32
 BAND_CENTER = WAIST + np.array([0.0, 0.02, 0.06])
 BOW_CENTER = BAND_CENTER + np.array([0.0, 0.0, 0.46])
-
 
 # The bow is one ribbon. ribbon_position goes from 0 at its left end to 1 at its right end;
 # 0.5 is behind the stems. From there, each half is band, then loop, then tail.
@@ -47,16 +54,6 @@ class Tail:
     drop: float
     half_width: float
     wave: float
-
-
-BOW_LOOPS = (
-    BowLoop(side=-1, length=1.30, lift=0.30, half_width=0.36),
-    BowLoop(side=1, length=1.30, lift=0.36, half_width=0.36),
-)
-TAILS = (
-    Tail(side=-1, spread=0.95, drop=1.28, half_width=0.20, wave=0.16),
-    Tail(side=1, spread=1.10, drop=1.16, half_width=0.20, wave=0.18),
-)
 
 
 @dataclass(frozen=True)
@@ -204,6 +201,16 @@ def band_cloud(time: float) -> Cloud:
     spine = BAND_CENTER + cylindrical(BAND_RADIUS + folds, angle, np.zeros_like(along))
     tied = Strand(spine, UP, np.full(ribbon_position.shape, BAND_HALF_HEIGHT))
     return ribbon_cloud(tied, ribbon_position, sideways, time)
+
+
+BOW_LOOPS = (
+    BowLoop(side=-1, length=1.30, lift=0.30, half_width=0.36),
+    BowLoop(side=1, length=1.30, lift=0.36, half_width=0.36),
+)
+TAILS = (
+    Tail(side=-1, spread=0.95, drop=1.28, half_width=0.20, wave=0.16),
+    Tail(side=1, spread=1.10, drop=1.16, half_width=0.20, wave=0.18),
+)
 
 
 def ribbon_clouds(time: float) -> Iterator[Cloud]:

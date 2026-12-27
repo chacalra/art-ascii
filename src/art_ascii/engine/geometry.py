@@ -1,6 +1,6 @@
 import numpy as np
 
-from art_ascii.engine.canvas import Array
+type Array = np.ndarray
 
 RIGHT = np.array([1.0, 0.0, 0.0])
 UP = np.array([0.0, 1.0, 0.0])

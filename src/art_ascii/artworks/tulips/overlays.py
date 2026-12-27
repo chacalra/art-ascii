@@ -40,9 +40,6 @@ FIREFLY_HOMES = np.array(
     ]
 )
 
-MESSAGE = Message(text="for you!", size=0.1125, from_top=0.875)
-MESSAGE_COLOR = np.array([1.00, 0.46, 0.20]) * 1.6
-
 
 def draw_fireflies(base: Render, time: float) -> Render:
     random = np.random.default_rng(FIREFLY_SEED)
@@ -61,6 +58,10 @@ def draw_fireflies(base: Render, time: float) -> Render:
             light += unobstructed * brightness * falloff
     shown = presence(FIREFLIES, FADE_OUT, time)
     return replace(base, color=base.color + shown * light[..., None] * FIREFLY_COLOR)
+
+
+MESSAGE = Message(text="for you!", size=0.1125, from_top=0.875)
+MESSAGE_COLOR = np.array([1.00, 0.46, 0.20]) * 1.6
 
 
 def draw_message(base: Render, time: float) -> Render:

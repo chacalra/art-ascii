@@ -7,30 +7,16 @@ from functools import cache
 import numpy as np
 
 from art_ascii.artworks.tulips.timeline import DURATION, time_from_still
-from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud, cloud_from_grid, merge
-from art_ascii.engine.geometry import FULL_TURN, mix, scaled
+from art_ascii.engine.geometry import FULL_TURN, TOWARD_VIEWER, Array, mix, scaled
 
-WOOD = np.array([0.10, 0.042, 0.018])
 PAINT = np.array([0.085, 0.062, 0.055])
-
-POINTS_PER_UNIT = 150
 
 WINDOW_LEFT, WINDOW_RIGHT = -2.15, 2.15
 WINDOW_BOTTOM, WINDOW_TOP = 0.0, 5.95
 WINDOW_DEPTH = -2.2
-FRAME_WIDTH = 0.20
-BAR_WIDTH = 0.11
-CROSSBAR_HEIGHT = 3.75
 
 SKY_DEPTH = WINDOW_DEPTH - 0.3
-SKY_LOW = np.array([0.004, 0.009, 0.030])
-SKY_HIGH = np.array([0.0005, 0.0012, 0.006])
-STAR_COUNT = 260
-STAR_TINTS = np.array([(1.0, 0.92, 0.78), (0.80, 0.88, 1.0), (1.0, 1.0, 1.0)])
-STAR_SEED = 11
-TWINKLE_DEPTH = 0.45
-TWINKLES_PER_LOOP = (2, 8)
 
 
 @dataclass(frozen=True)
@@ -56,15 +42,7 @@ def rail_box(center_y: float, width: float) -> Box:
     )
 
 
-BOXES = (
-    Box(low=(-2.8, -0.24, WINDOW_DEPTH), high=(2.8, WINDOW_BOTTOM, 1.10), color=WOOD),
-    upright_box(WINDOW_LEFT, FRAME_WIDTH),
-    upright_box(0.0, BAR_WIDTH),
-    upright_box(WINDOW_RIGHT, FRAME_WIDTH),
-    rail_box(WINDOW_BOTTOM + FRAME_WIDTH / 2, FRAME_WIDTH),
-    rail_box(CROSSBAR_HEIGHT, BAR_WIDTH),
-    rail_box(WINDOW_TOP, FRAME_WIDTH),
-)
+POINTS_PER_UNIT = 150
 
 
 def samples_between(low: float, high: float) -> Array:
@@ -94,6 +72,10 @@ def box_clouds(box: Box) -> Iterator[Cloud]:
             yield box_face_cloud(box, axis, corner[axis])
 
 
+SKY_LOW = np.array([0.004, 0.009, 0.030])
+SKY_HIGH = np.array([0.0005, 0.0012, 0.006])
+
+
 def sky_cloud() -> Cloud:
     x, y = np.meshgrid(
         samples_between(WINDOW_LEFT, WINDOW_RIGHT),
@@ -104,6 +86,13 @@ def sky_cloud() -> Cloud:
     color = mix(SKY_LOW, SKY_HIGH, altitude)
     grid = np.stack([x, y, np.full_like(x, SKY_DEPTH)], axis=-1)
     return cloud_from_grid(grid, np.zeros(3), emission=color)
+
+
+STAR_COUNT = 260
+STAR_TINTS = np.array([(1.0, 0.92, 0.78), (0.80, 0.88, 1.0), (1.0, 1.0, 1.0)])
+STAR_SEED = 11
+TWINKLE_DEPTH = 0.45
+TWINKLES_PER_LOOP = (2, 8)
 
 
 def star_cloud(time: float) -> Cloud:
@@ -122,7 +111,7 @@ def star_cloud(time: float) -> Cloud:
     twinkle = 1 + TWINKLE_DEPTH * np.sin(rate * time_from_still(time))
     return Cloud(
         position=position,
-        normal=np.tile([0.0, 0.0, 1.0], (STAR_COUNT, 1)),
+        normal=np.tile(TOWARD_VIEWER, (STAR_COUNT, 1)),
         albedo=np.zeros((STAR_COUNT, 3)),
         emission=scaled(tint, brightness * twinkle),
         translucency=np.zeros(STAR_COUNT),
@@ -130,11 +119,33 @@ def star_cloud(time: float) -> Cloud:
     )
 
 
+WOOD = np.array([0.10, 0.042, 0.018])
+FRAME_WIDTH = 0.20
+BAR_WIDTH = 0.11
+CROSSBAR_HEIGHT = 3.75
+SILL = Box(low=(-2.8, -0.24, WINDOW_DEPTH), high=(2.8, WINDOW_BOTTOM, 1.10), color=WOOD)
+BOXES = (
+    SILL,
+    upright_box(WINDOW_LEFT, FRAME_WIDTH),
+    upright_box(0.0, BAR_WIDTH),
+    upright_box(WINDOW_RIGHT, FRAME_WIDTH),
+    rail_box(WINDOW_BOTTOM + FRAME_WIDTH / 2, FRAME_WIDTH),
+    rail_box(CROSSBAR_HEIGHT, BAR_WIDTH),
+    rail_box(WINDOW_TOP, FRAME_WIDTH),
+)
+
+
+def window_clouds() -> Iterator[Cloud]:
+    yield sky_cloud()
+    for box in BOXES:
+        yield from box_clouds(box)
+
+
 @cache
-def structure_cloud() -> Cloud:
-    return merge([sky_cloud(), *(face for box in BOXES for face in box_clouds(box))])
+def window_cloud() -> Cloud:
+    return merge(window_clouds())
 
 
 def room_clouds(time: float) -> Iterator[Cloud]:
-    yield structure_cloud()
+    yield window_cloud()
     yield star_cloud(time)

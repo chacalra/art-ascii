@@ -7,8 +7,7 @@ from functools import cache
 import numpy as np
 
 from art_ascii.artworks.tulips.timeline import BLOOM, BREEZE, SPROUT, time_from_still
-from art_ascii.engine.canvas import Color
-from art_ascii.engine.cloud import Cloud, cloud_from_grid
+from art_ascii.engine.cloud import Cloud, Color, cloud_from_grid
 from art_ascii.engine.geometry import (
     FULL_TURN,
     RIGHT,
@@ -30,11 +29,6 @@ from art_ascii.engine.surfaces import (
 )
 from art_ascii.engine.timing import ease, staggered
 
-CLAY = np.array([0.72, 0.27, 0.12])
-SOIL = np.array([0.10, 0.055, 0.03])
-STEM_GREEN = np.array([0.20, 0.42, 0.10])
-LEAF_GREEN = np.array([0.10, 0.36, 0.12])
-
 SOIL_HEIGHT = 1.36
 SOIL_RADIUS = 0.80
 
@@ -46,22 +40,10 @@ class Whorl:
     height_scale: float
 
 
-PETALS_PER_WHORL = 3
-WHORLS = (
-    Whorl(turn=0.0, radius_scale=0.92, height_scale=1.00),
-    Whorl(turn=np.pi / PETALS_PER_WHORL, radius_scale=1.05, height_scale=0.96),
-)
-
-
 @dataclass(frozen=True)
 class PetalColor:
     base: Color
     tip: Color
-
-
-CORAL = PetalColor(base=(1.00, 0.36, 0.10), tip=(1.00, 0.10, 0.07))
-YELLOW = PetalColor(base=(0.80, 0.62, 0.05), tip=(1.00, 0.66, 0.04))
-LILAC = PetalColor(base=(0.72, 0.50, 0.95), tip=(0.42, 0.14, 1.00))
 
 
 @dataclass(frozen=True)
@@ -81,33 +63,13 @@ class Leaf:
     half_width: float
 
 
-TULIPS = (
-    Tulip(head=(-0.56, 4.14, -0.35), color=LILAC, openness=0.30, turn=0.3, delay=0.45),
-    Tulip(head=(0.46, 4.46, -0.30), color=CORAL, openness=0.40, turn=1.1, delay=0.75),
-    Tulip(head=(-1.22, 3.30, 0.00), color=CORAL, openness=0.45, turn=0.7, delay=0.15),
-    Tulip(head=(1.26, 3.50, 0.00), color=YELLOW, openness=0.35, turn=0.2, delay=0.60),
-    Tulip(head=(0.02, 3.16, 0.25), color=LILAC, openness=0.55, turn=0.9, delay=0.00),
-    Tulip(head=(-0.72, 2.22, 0.60), color=YELLOW, openness=0.50, turn=0.5, delay=0.30),
-    Tulip(head=(0.74, 2.30, 0.60), color=CORAL, openness=0.50, turn=1.4, delay=1.00),
-)
-
-LEAVES = (
-    Leaf(azimuth=0.15, reach=1.35, height=1.25, half_width=0.19),
-    Leaf(azimuth=0.75, reach=0.95, height=0.70, half_width=0.18),
-    Leaf(azimuth=2.40, reach=1.00, height=0.75, half_width=0.18),
-    Leaf(azimuth=3.05, reach=1.40, height=1.15, half_width=0.19),
-    Leaf(azimuth=3.90, reach=0.90, height=1.90, half_width=0.17),
-    Leaf(azimuth=4.70, reach=0.40, height=2.20, half_width=0.16),
-    Leaf(azimuth=5.60, reach=0.95, height=1.95, half_width=0.17),
-)
-
-
 @dataclass(frozen=True)
 class Growth:
     sprouted: float
     bloomed: float
 
 
+CLAY = np.array([0.72, 0.27, 0.12])
 POT_RADII, POT_HEIGHTS = np.array(
     [
         (0.00, 0.00),
@@ -140,6 +102,7 @@ def pot_cloud() -> Cloud:
     return cloud_from_grid(cylindrical(radius, angle, height), scaled(CLAY, wheel_marks))
 
 
+SOIL = np.array([0.10, 0.055, 0.03])
 SOIL_SAMPLES = (180, 600)
 
 
@@ -167,6 +130,7 @@ def stem_curve(tulip: Tulip) -> Curve:
     )
 
 
+STEM_GREEN = np.array([0.20, 0.42, 0.10])
 STEM_SAMPLES = (420, 40)
 STEM_RADIUS = 0.042
 
@@ -193,14 +157,14 @@ BUD_OPENNESS = -0.50
 def petal_cloud(tulip: Tulip, growth: Growth, whorl: Whorl, azimuth: float) -> Cloud:
     along, sideways = blade_grid(PETAL_SAMPLES)
     size = growth.sprouted * lerp(BUD_SIZE, 1, growth.bloomed)
-    width = size * lerp(BUD_WIDTH, 1, growth.bloomed)
+    width_scale = size * lerp(BUD_WIDTH, 1, growth.bloomed)
     openness = lerp(BUD_OPENNESS, tulip.openness, growth.bloomed)
 
     cup = sine_arch(0.03 + 0.70 * along**0.72) ** 0.85
     flare = openness * along**3
     edge_curl = 0.07 * sideways**2 * along
     midrib = MIDRIB_DEPTH * np.exp(-((sideways / MIDRIB_WIDTH) ** 2)) * along
-    radius = width * CUP_RADIUS * whorl.radius_scale * (cup + flare + edge_curl - midrib)
+    radius = width_scale * CUP_RADIUS * whorl.radius_scale * (cup + flare + edge_curl - midrib)
 
     taper = (1 - along**2.6) ** 0.85
     angle = azimuth + sideways * PETAL_HALF_ANGLE * taper
@@ -218,6 +182,11 @@ def petal_cloud(tulip: Tulip, growth: Growth, whorl: Whorl, azimuth: float) -> C
     return cloud_from_grid(grid, scaled(color, shade), translucency=0.55)
 
 
+PETALS_PER_WHORL = 3
+WHORLS = (
+    Whorl(turn=0.0, radius_scale=0.92, height_scale=1.00),
+    Whorl(turn=np.pi / PETALS_PER_WHORL, radius_scale=1.05, height_scale=0.96),
+)
 TULIP_SPREAD = 0.6
 
 
@@ -233,6 +202,7 @@ def tulip_clouds(tulip: Tulip, time: float) -> Iterator[Cloud]:
             yield petal_cloud(tulip, growth, whorl, azimuth)
 
 
+LEAF_GREEN = np.array([0.10, 0.36, 0.12])
 LEAF_SAMPLES = (420, 90)
 LEAF_ROOT_DISTANCE = 0.25
 LEAF_CONTROL_REACH, LEAF_CONTROL_RISE = 0.15, 1.05
@@ -275,6 +245,29 @@ def sway(cloud: Cloud, time: float) -> Cloud:
     strength = BREEZE_AMPLITUDE * ease(BREEZE.progress(time))
     bend = strength * np.maximum(y - SOIL_HEIGHT, 0) ** 2 * (gust + flutter)
     return replace(cloud, position=cloud.position + scaled(RIGHT, bend))
+
+
+CORAL = PetalColor(base=(1.00, 0.36, 0.10), tip=(1.00, 0.10, 0.07))
+YELLOW = PetalColor(base=(0.80, 0.62, 0.05), tip=(1.00, 0.66, 0.04))
+LILAC = PetalColor(base=(0.72, 0.50, 0.95), tip=(0.42, 0.14, 1.00))
+TULIPS = (
+    Tulip(head=(-0.56, 4.14, -0.35), color=LILAC, openness=0.30, turn=0.3, delay=0.45),
+    Tulip(head=(0.46, 4.46, -0.30), color=CORAL, openness=0.40, turn=1.1, delay=0.75),
+    Tulip(head=(-1.22, 3.30, 0.00), color=CORAL, openness=0.45, turn=0.7, delay=0.15),
+    Tulip(head=(1.26, 3.50, 0.00), color=YELLOW, openness=0.35, turn=0.2, delay=0.60),
+    Tulip(head=(0.02, 3.16, 0.25), color=LILAC, openness=0.55, turn=0.9, delay=0.00),
+    Tulip(head=(-0.72, 2.22, 0.60), color=YELLOW, openness=0.50, turn=0.5, delay=0.30),
+    Tulip(head=(0.74, 2.30, 0.60), color=CORAL, openness=0.50, turn=1.4, delay=1.00),
+)
+LEAVES = (
+    Leaf(azimuth=0.15, reach=1.35, height=1.25, half_width=0.19),
+    Leaf(azimuth=0.75, reach=0.95, height=0.70, half_width=0.18),
+    Leaf(azimuth=2.40, reach=1.00, height=0.75, half_width=0.18),
+    Leaf(azimuth=3.05, reach=1.40, height=1.15, half_width=0.19),
+    Leaf(azimuth=3.90, reach=0.90, height=1.90, half_width=0.17),
+    Leaf(azimuth=4.70, reach=0.40, height=2.20, half_width=0.16),
+    Leaf(azimuth=5.60, reach=0.95, height=1.95, half_width=0.17),
+)
 
 
 def plant_clouds(time: float) -> Iterator[Cloud]:

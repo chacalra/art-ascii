@@ -10,30 +10,17 @@ from art_ascii.artworks.peonies.bouquet import (
     SEPAL_GREEN,
     Palette,
     Peony,
+    petal_color,
     stem_growth,
+    sway,
     upper_stem,
 )
-from art_ascii.artworks.peonies.motion import shed, sway
+from art_ascii.artworks.peonies.falling import shed
 from art_ascii.artworks.peonies.timeline import BLOOM
-from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud, cloud_from_grid
-from art_ascii.engine.geometry import FULL_TURN, cylindrical, lerp, normalize, scaled
-from art_ascii.engine.surfaces import Curve, basis_along, blade_grid
-from art_ascii.engine.timing import ease, staggered
-
-PETAL_SAMPLES_PER_SIZE = np.array([100, 84])
-MIN_SAMPLES = 16
-CORE_RADIUS = 0.05
-MIN_WRAP_RADIUS = 0.16
-BUD_BASE_ANGLE, BUD_TIP_ANGLE = 0.95, -0.95
-
-LENGTH_JITTER = 0.13
-AZIMUTH_JITTER = 0.16
-ANGLE_JITTER = 0.12
-
-BUD_SCALE = 0.45
-BLOOM_SPREAD = 0.9
-LAYER_SPREAD = 1.0
+from art_ascii.engine.geometry import FULL_TURN, Array, cylindrical, lerp, normalize
+from art_ascii.engine.surfaces import basis_along, blade_grid
+from art_ascii.engine.timing import staggered
 
 
 @dataclass(frozen=True)
@@ -48,31 +35,6 @@ class Layer:
     ruffle: float
 
 
-SEPALS = Layer(petals=4, length=0.62, half_width=0.30, base_angle=1.75, tip_angle=1.30, ruffle=0.0)
-SKIRT = (
-    Layer(petals=7, length=1.18, half_width=0.56, base_angle=1.70, tip_angle=1.50, ruffle=0.060),
-    Layer(petals=7, length=1.05, half_width=0.50, base_angle=1.60, tip_angle=0.95, ruffle=0.055),
-)
-BALL = (
-    Layer(petals=7, length=1.02, half_width=0.40, base_angle=1.50, tip_angle=-0.10, ruffle=0.050),
-    Layer(petals=7, length=1.06, half_width=0.36, base_angle=1.28, tip_angle=-0.35, ruffle=0.050),
-    Layer(petals=6, length=1.04, half_width=0.28, base_angle=0.95, tip_angle=-0.45, ruffle=0.050),
-    Layer(petals=5, length=0.98, half_width=0.20, base_angle=0.60, tip_angle=-0.40, ruffle=0.045),
-)
-
-
-def petal_color(palette: Palette, along: Array, sideways: Array) -> Array:
-    gradient = Curve(
-        start=np.array(palette.center),
-        control=np.array(palette.middle),
-        end=np.array(palette.edge),
-    )
-    veins = 1 - 0.16 * np.cos(sideways * 17) ** 2
-    depth_shade = 0.30 + 0.70 * ease(np.clip((along - 0.35) / 0.50, 0, 1))
-    pale_rim = 1 + 0.35 * np.clip((along - 0.86) / 0.14, 0, 1)
-    return scaled(gradient.point(along), veins * depth_shade * pale_rim)
-
-
 def place_on_stem(peony: Peony, upright: Array) -> Array:
     axis = normalize(np.array(peony.facing))
     return np.array(peony.center) + peony.size * upright @ basis_along(axis)
@@ -83,6 +45,15 @@ def arc_profile(base: float, tip: float, traveled: Array) -> tuple[Array, Array]
     bend = tip - base
     angle = base + bend * traveled
     return (np.cos(base) - np.cos(angle)) / bend, (np.sin(angle) - np.sin(base)) / bend
+
+
+PETAL_SAMPLES_PER_SIZE = np.array([100, 84])
+MIN_SAMPLES = 16
+CORE_RADIUS = 0.05
+MIN_WRAP_RADIUS = 0.16
+BUD_BASE_ANGLE, BUD_TIP_ANGLE = 0.95, -0.95
+LENGTH_JITTER = 0.13
+ANGLE_JITTER = 0.12
 
 
 def petal_cloud(
@@ -117,6 +88,9 @@ def petal_cloud(
     )
 
 
+AZIMUTH_JITTER = 0.16
+
+
 def layer_clouds(
     peony: Peony, layer: Layer, palette: Palette, random: np.random.Generator
 ) -> Iterator[Cloud]:
@@ -127,11 +101,29 @@ def layer_clouds(
         yield petal_cloud(peony, layer, palette, azimuth, random)
 
 
+BUD_SCALE = 0.45
+
+
 def growing_peony(peony: Peony, sprouted: float, bloomed: float) -> Peony:
     """The flower on its way up the stem, still small while it is a bud."""
     center = upper_stem(peony).point(sprouted)
     scale = sprouted * lerp(BUD_SCALE, 1, bloomed)
     return replace(peony, center=tuple(center), size=peony.size * scale)
+
+
+BLOOM_SPREAD = 0.9
+LAYER_SPREAD = 1.0
+SEPALS = Layer(petals=4, length=0.62, half_width=0.30, base_angle=1.75, tip_angle=1.30, ruffle=0.0)
+SKIRT = (
+    Layer(petals=7, length=1.18, half_width=0.56, base_angle=1.70, tip_angle=1.50, ruffle=0.060),
+    Layer(petals=7, length=1.05, half_width=0.50, base_angle=1.60, tip_angle=0.95, ruffle=0.055),
+)
+BALL = (
+    Layer(petals=7, length=1.02, half_width=0.40, base_angle=1.50, tip_angle=-0.10, ruffle=0.050),
+    Layer(petals=7, length=1.06, half_width=0.36, base_angle=1.28, tip_angle=-0.35, ruffle=0.050),
+    Layer(petals=6, length=1.04, half_width=0.28, base_angle=0.95, tip_angle=-0.45, ruffle=0.050),
+    Layer(petals=5, length=0.98, half_width=0.20, base_angle=0.60, tip_angle=-0.40, ruffle=0.045),
+)
 
 
 def peony_clouds(peony: Peony, time: float) -> Iterator[Cloud]:

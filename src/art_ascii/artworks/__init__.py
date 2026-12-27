@@ -3,12 +3,12 @@
 from importlib import import_module
 from pkgutil import iter_modules
 
-from art_ascii.engine.artwork import Artwork
+from art_ascii.engine.scene import Scene
 
 FOLDERS = [module.name for module in iter_modules(__path__) if module.ispkg]
 
 
-def load_artwork(folder: str) -> Artwork:
+def load_artwork(folder: str) -> Scene:
     return import_module(f"{__name__}.{folder}").ARTWORK
 
 

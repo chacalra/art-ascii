@@ -5,13 +5,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from art_ascii.engine.canvas import Array
-from art_ascii.engine.geometry import EPSILON
+from art_ascii.engine.geometry import EPSILON, Array
 
 LUMINANCE_WEIGHTS = np.array([0.2126, 0.7152, 0.0722])
-GLOW_EXPONENT = 0.30
-INK_EXPONENT = 2.0
-INK_DEPTH = 0.80
 
 
 @dataclass(frozen=True)
@@ -25,6 +21,8 @@ class CellStyle:
 
 type Medium = Callable[[Array], CellStyle]
 
+GLOW_EXPONENT = 0.30
+
 
 def light_on_black(cell_color: Array) -> CellStyle:
     peak = np.maximum(cell_color.max(axis=-1, keepdims=True), EPSILON)
@@ -34,6 +32,10 @@ def light_on_black(cell_color: Array) -> CellStyle:
         character_color=hue * peak**GLOW_EXPONENT,
         background_color=np.zeros_like(cell_color),
     )
+
+
+INK_EXPONENT = 2.0
+INK_DEPTH = 0.80
 
 
 def ink_on_paper(cell_color: Array, paper: Array, wash: float) -> CellStyle:

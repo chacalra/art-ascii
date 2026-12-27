@@ -3,17 +3,16 @@ from functools import partial
 from pathlib import Path
 
 from art_ascii.artworks import ARTWORKS
-from art_ascii.engine.artwork import Artwork
 from art_ascii.engine.canvas import WIDTH
+from art_ascii.engine.scene import Scene, draw_frame
 from art_ascii.engine.video import encode_video, h264, webp
 
+
+def save_still(artwork: Scene, path: Path) -> None:
+    draw_frame(artwork, artwork.still_time).save(path)
+
+
 OUTPUT_DIRECTORY = Path("output")
-
-
-def save_still(artwork: Artwork, path: Path) -> None:
-    artwork.draw(artwork.still_time).save(path)
-
-
 OUTPUTS = {
     "still": (".png", save_still),
     "preview": (".mp4", partial(encode_video, width=WIDTH // 2, encoding=h264(quality=23))),

@@ -5,8 +5,8 @@ from dataclasses import dataclass
 
 from PIL import Image
 
-from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud, merge
+from art_ascii.engine.geometry import Array
 from art_ascii.engine.glyphs import draw_ascii
 from art_ascii.engine.medium import Medium
 from art_ascii.engine.render import Camera, Lighting, Points, Render, rasterize, shade

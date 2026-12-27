@@ -2,11 +2,9 @@ import numpy as np
 import pytest
 
 from art_ascii.artworks import ARTWORKS
-from art_ascii.engine.artwork import Artwork
-
-LOOPS = {name: artwork for name, artwork in ARTWORKS.items() if artwork.loops}
+from art_ascii.engine.scene import Scene, draw_frame
 
 
-@pytest.mark.parametrize("artwork", LOOPS.values(), ids=LOOPS)
-def test_the_end_of_the_loop_meets_its_beginning(artwork: Artwork) -> None:
-    np.testing.assert_array_equal(artwork.draw(0.0), artwork.draw(artwork.duration))
+@pytest.mark.parametrize("artwork", ARTWORKS.values(), ids=ARTWORKS)
+def test_the_end_of_the_loop_meets_its_beginning(artwork: Scene) -> None:
+    np.testing.assert_array_equal(draw_frame(artwork, 0.0), draw_frame(artwork, artwork.duration))

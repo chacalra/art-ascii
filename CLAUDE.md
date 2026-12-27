@@ -23,15 +23,45 @@ After every code change, and before reporting it as done, run the
 
 ## Code quality
 
-Code, names and documentation inside the repo are written in English.
+The code will be read and changed by someone who arrives without context. When in doubt,
+whatever that person understands faster wins. Everything inside the repo is in English.
 
-- The code is the documentation: names and structure explain themselves. If
-  something needs a comment to be understood, rewrite it first.
-- Whatever repeats is data (a table, a list); the logic that walks it is
-  written once.
+### Names
+
+- Use the word someone in the trade would use, not a poetic, abstract or literally
+  translated one.
+- One thing has one name in code, folders, commands and documentation. One word does not
+  name two different things.
+- The name of a function says what it does or what it returns, and cannot be mistaken for
+  the name of a value.
+
+### Code
+
+- Names and structure explain themselves: before commenting, try to rewrite.
+- Comment the why, a unit, a constraint or the name of a known technique. Never repeat
+  what the line says.
+- Whatever repeats is data, and the logic that walks it is written once.
 - Each fact lives in one place; whatever depends on it is computed.
 - Functions with the same role share the same signature.
-- Known conventions over inventions; if something is unconventional, say so and
-  propose the alternative.
-- Define before use: helpers on top, entry point at the bottom.
-- Simple over clever: no nested ifs, no chained expressions that are hard to read.
+- Known conventions over inventions; if something is unconventional, say so and propose
+  the alternative.
+- Helpers on top, entry point at the bottom. Each constant next to the function that uses
+  it; only shared ones at the top.
+- Simple over clever: no nested ifs, no lines with several hard operations, no checks for
+  impossible cases.
+
+### Structure
+
+- An idea is understood by reading a single file. If it takes several, join them; if a file
+  mixes subjects, split it.
+- Do not create files, classes or layers "just in case": only once they are needed.
+- The size of the structure matches the size of the project.
+- There is a short and complete example to start reading from.
+
+### Texts (README, documentation, commits)
+
+- Say what it is, how to use it and what its limitations are. No slogans, catchphrases or
+  sales adjectives.
+- Every command and example is tested before it is written.
+- Do not document out of habit: if it adds nothing to the name, delete it.
+- Each commit says in plain language what changed and, if it is not obvious, why.

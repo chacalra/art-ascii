@@ -1,6 +1,6 @@
 # art-ascii
 
-Looping ASCII videos (1080x1920, 30 fps) modeled in 3D with math. `engine/` is
+Looping ASCII videos (1080x1920, 60 fps) modeled in 3D with math. `engine/` is
 shared; each artwork is a folder in `artworks/` that defines its `ARTWORK` and is
 found on its own. The engine never imports from an artwork. `CONTRIBUTING.md`
 explains how to add one.

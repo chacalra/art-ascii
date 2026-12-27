@@ -51,12 +51,16 @@ def ffmpeg_command(path: Path, width: int, encoding: Encoding) -> list[str]:
     return [*program, *pixels, *source, *filters, *encoding.codec, str(path)]
 
 
+def temporary_path(path: Path) -> Path:
+    return path.with_stem(f"{path.stem}-partial")
+
+
 def encode_video(artwork: Artwork, path: Path, width: int, encoding: Encoding) -> None:
     """Write the video, replacing an existing one only once the new one is complete."""
-    partial_path = path.with_stem(f"{path.stem}-partial")
+    unfinished = temporary_path(path)
     frame_count = round(artwork.duration * FRAME_RATE)
     draw = partial(frame_bytes, artwork)
-    command = ffmpeg_command(partial_path, width, encoding)
+    command = ffmpeg_command(unfinished, width, encoding)
     try:
         with (
             ProcessPoolExecutor(WORKERS) as executor,
@@ -69,4 +73,4 @@ def encode_video(artwork: Artwork, path: Path, width: int, encoding: Encoding) -
         raise RuntimeError("The video is incomplete: a pipe closed early") from error
     if encoder.returncode != 0:
         raise subprocess.CalledProcessError(encoder.returncode, command)
-    partial_path.replace(path)
+    unfinished.replace(path)

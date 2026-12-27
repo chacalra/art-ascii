@@ -6,7 +6,7 @@ from functools import partial
 from art_ascii.artworks.peonies.falling import falling_clouds
 from art_ascii.artworks.peonies.flowers import flower_clouds
 from art_ascii.artworks.peonies.greenery import greenery_clouds
-from art_ascii.artworks.peonies.overlays import dedication, sky
+from art_ascii.artworks.peonies.overlays import draw_message, draw_sky
 from art_ascii.artworks.peonies.ribbon import ribbon_clouds
 from art_ascii.artworks.peonies.stage import CAMERA, LIGHTING, PAPER
 from art_ascii.artworks.peonies.timeline import DURATION, STILL_TIME
@@ -28,7 +28,7 @@ ARTWORK = artwork_from_scene(
         camera=CAMERA,
         lighting=LIGHTING,
         clouds=clouds,
-        overlays=(sky, dedication),
+        overlays=(draw_sky, draw_message),
         medium=partial(ink_on_paper, paper=PAPER, wash=0.80),
     )
 )

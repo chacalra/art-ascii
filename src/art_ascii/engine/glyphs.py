@@ -1,7 +1,5 @@
 """Turns a render into colored characters chosen by density and edge direction."""
 
-from collections.abc import Callable
-
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -18,7 +16,7 @@ from art_ascii.engine.canvas import (
     Array,
 )
 from art_ascii.engine.geometry import EPSILON
-from art_ascii.engine.medium import CellStyle
+from art_ascii.engine.medium import Medium
 from art_ascii.engine.render import BACKGROUND_DEPTH, Render, display_color
 
 FONT_PATH = FONTS_DIRECTORY / "JetBrainsMono-Bold.ttf"
@@ -56,14 +54,14 @@ def cell_mean(image: Array) -> Array:
     return image.reshape(ROWS, SAMPLES_Y, COLUMNS, SAMPLES_X, -1).mean(axis=(1, 3))
 
 
-def edge_field(image: Render) -> tuple[Array, Array, Array]:
+def edge_field(render: Render) -> tuple[Array, Array, Array]:
     """Strength, coherence and direction of the edge in each cell, from its structure tensor.
 
     Coherence is 1 for one clean edge and 0 for detail in every direction. The direction is
     in radians, and 0 is horizontal. https://en.wikipedia.org/wiki/Structure_tensor
     """
-    nearness = DEPTH_WEIGHT * (1 - image.depth / BACKGROUND_DEPTH)
-    channels = np.dstack([display_color(image.color), nearness])
+    nearness = DEPTH_WEIGHT * (1 - render.depth / BACKGROUND_DEPTH)
+    channels = np.dstack([display_color(render.color), nearness])
     down, right = np.gradient(channels, axis=(0, 1))
     up = -down
     products = np.stack([right * right, up * up, right * up], axis=-1).sum(axis=2)
@@ -74,9 +72,9 @@ def edge_field(image: Render) -> tuple[Array, Array, Array]:
     return np.sqrt(total), difference / np.maximum(total, EPSILON), gradient_angle + np.pi / 2
 
 
-def choose_glyphs(density: Array, image: Render) -> Array:
+def choose_glyphs(density: Array, render: Render) -> Array:
     by_density = np.rint(density * (len(DENSITY_RAMP) - 1)).astype(int)
-    strength, coherence, direction = edge_field(image)
+    strength, coherence, direction = edge_field(render)
     angle_between_glyphs = np.pi / len(EDGE_GLYPHS)
     nearest_edge_glyph = np.rint(direction / angle_between_glyphs).astype(int) % len(EDGE_GLYPHS)
     by_edge = len(DENSITY_RAMP) + nearest_edge_glyph
@@ -88,9 +86,9 @@ def choose_glyphs(density: Array, image: Render) -> Array:
     return np.where(is_edge, by_edge, by_density)
 
 
-def draw_ascii(image: Render, medium: Callable[[Array], CellStyle]) -> Image.Image:
-    style = medium(display_color(cell_mean(image.color)))
-    ink = glyph_atlas()[choose_glyphs(style.density, image)][..., None]
+def draw_ascii(render: Render, medium: Medium) -> Image.Image:
+    style = medium(display_color(cell_mean(render.color)))
+    ink = glyph_atlas()[choose_glyphs(style.density, render)][..., None]
     character = style.character_color[:, :, None, None, :]
     background = style.background_color[:, :, None, None, :]
     # Shaped (row, column, cell height, cell width, color channel).

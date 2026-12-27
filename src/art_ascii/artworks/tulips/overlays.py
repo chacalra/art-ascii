@@ -3,7 +3,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from art_ascii.artworks.tulips.stage import CAMERA
-from art_ascii.artworks.tulips.timeline import FADE_OUT, FIREFLIES, MESSAGE, STILL_TIME
+from art_ascii.artworks.tulips.timeline import FADE_OUT, FIREFLIES, MESSAGE_REVEAL, time_from_still
 from art_ascii.engine.canvas import RENDER_HEIGHT, RENDER_WIDTH
 from art_ascii.engine.message import Message
 from art_ascii.engine.render import Render
@@ -40,14 +40,14 @@ FIREFLY_HOMES = np.array(
     ]
 )
 
-DEDICATION = Message(text="for you!", size=0.1125, from_top=0.875)
-DEDICATION_COLOR = np.array([1.00, 0.46, 0.20]) * 1.6
+MESSAGE = Message(text="for you!", size=0.1125, from_top=0.875)
+MESSAGE_COLOR = np.array([1.00, 0.46, 0.20]) * 1.6
 
 
-def fireflies(base: Render, time: float) -> Render:
+def draw_fireflies(base: Render, time: float) -> Render:
     random = np.random.default_rng(FIREFLY_SEED)
     rates = random.uniform(*FIREFLY_RATES, FIREFLY_HOMES.shape)
-    elapsed = time - STILL_TIME
+    elapsed = time_from_still(time)
     position = FIREFLY_HOMES + FIREFLY_WANDER * np.sin(rates * elapsed)
     pulse = 1 - FIREFLY_PULSE_DEPTH * np.sin(FIREFLY_PULSE_RATE * rates[:, 0] * elapsed) ** 2
 
@@ -63,6 +63,6 @@ def fireflies(base: Render, time: float) -> Render:
     return replace(base, color=base.color + shown * light[..., None] * FIREFLY_COLOR)
 
 
-def dedication(base: Render, time: float) -> Render:
-    coverage = DEDICATION.coverage(presence(MESSAGE, FADE_OUT, time))
-    return replace(base, color=base.color + coverage[..., None] * DEDICATION_COLOR)
+def draw_message(base: Render, time: float) -> Render:
+    coverage = MESSAGE.coverage(presence(MESSAGE_REVEAL, FADE_OUT, time))
+    return replace(base, color=base.color + coverage[..., None] * MESSAGE_COLOR)

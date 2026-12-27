@@ -6,7 +6,7 @@ from functools import cache
 
 import numpy as np
 
-from art_ascii.artworks.tulips.timeline import DURATION, STILL_TIME
+from art_ascii.artworks.tulips.timeline import DURATION, time_from_still
 from art_ascii.engine.canvas import Array
 from art_ascii.engine.cloud import Cloud, cloud_from_grid, merge
 from art_ascii.engine.geometry import FULL_TURN, mix, scaled
@@ -30,7 +30,7 @@ STAR_COUNT = 260
 STAR_TINTS = np.array([(1.0, 0.92, 0.78), (0.80, 0.88, 1.0), (1.0, 1.0, 1.0)])
 STAR_SEED = 11
 TWINKLE_DEPTH = 0.45
-TWINKLES_PER_LOOP = (2, 9)
+TWINKLES_PER_LOOP = (2, 8)
 
 
 @dataclass(frozen=True)
@@ -40,7 +40,7 @@ class Box:
     color: Array
 
 
-def upright(center_x: float, width: float) -> Box:
+def upright_box(center_x: float, width: float) -> Box:
     return Box(
         low=(center_x - width / 2, WINDOW_BOTTOM, WINDOW_DEPTH),
         high=(center_x + width / 2, WINDOW_TOP, WINDOW_DEPTH + width / 2),
@@ -48,7 +48,7 @@ def upright(center_x: float, width: float) -> Box:
     )
 
 
-def rail(center_y: float, width: float) -> Box:
+def rail_box(center_y: float, width: float) -> Box:
     return Box(
         low=(WINDOW_LEFT, center_y - width / 2, WINDOW_DEPTH),
         high=(WINDOW_RIGHT, center_y + width / 2, WINDOW_DEPTH + width / 2),
@@ -58,12 +58,12 @@ def rail(center_y: float, width: float) -> Box:
 
 BOXES = (
     Box(low=(-2.8, -0.24, WINDOW_DEPTH), high=(2.8, WINDOW_BOTTOM, 1.10), color=WOOD),
-    upright(WINDOW_LEFT, FRAME_WIDTH),
-    upright(0.0, BAR_WIDTH),
-    upright(WINDOW_RIGHT, FRAME_WIDTH),
-    rail(WINDOW_BOTTOM + FRAME_WIDTH / 2, FRAME_WIDTH),
-    rail(CROSSBAR_HEIGHT, BAR_WIDTH),
-    rail(WINDOW_TOP, FRAME_WIDTH),
+    upright_box(WINDOW_LEFT, FRAME_WIDTH),
+    upright_box(0.0, BAR_WIDTH),
+    upright_box(WINDOW_RIGHT, FRAME_WIDTH),
+    rail_box(WINDOW_BOTTOM + FRAME_WIDTH / 2, FRAME_WIDTH),
+    rail_box(CROSSBAR_HEIGHT, BAR_WIDTH),
+    rail_box(WINDOW_TOP, FRAME_WIDTH),
 )
 
 
@@ -118,8 +118,8 @@ def star_cloud(time: float) -> Cloud:
     )
     brightness = 0.10 + 1.7 * random.random(STAR_COUNT) ** 5
     tint = random.choice(STAR_TINTS, STAR_COUNT)
-    rate = random.integers(*TWINKLES_PER_LOOP, STAR_COUNT) * FULL_TURN / DURATION
-    twinkle = 1 + TWINKLE_DEPTH * np.sin(rate * (time - STILL_TIME))
+    rate = random.integers(*TWINKLES_PER_LOOP, STAR_COUNT, endpoint=True) * FULL_TURN / DURATION
+    twinkle = 1 + TWINKLE_DEPTH * np.sin(rate * time_from_still(time))
     return Cloud(
         position=position,
         normal=np.tile([0.0, 0.0, 1.0], (STAR_COUNT, 1)),

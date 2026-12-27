@@ -14,7 +14,7 @@ def normalize(vectors: Array) -> Array:
     return vectors / np.maximum(lengths, EPSILON)
 
 
-def lerp(start: float, end: float, amount: float) -> float:
+def lerp[Value: (float, Array)](start: Value, end: Value, amount: Value) -> Value:
     return start + (end - start) * amount
 
 
@@ -30,6 +30,11 @@ def scaled(vectors: Array, amounts: Array) -> Array:
 
 def cylindrical(radius: Array, angle: Array, height: Array) -> Array:
     return np.stack([radius * np.cos(angle), height, radius * np.sin(angle)], axis=-1)
+
+
+def horizontal_direction(angle: float) -> Array:
+    """Unit vector parallel to the ground."""
+    return np.array([np.cos(angle), 0.0, np.sin(angle)])
 
 
 def rotation(axis: Array, angle: float) -> Array:

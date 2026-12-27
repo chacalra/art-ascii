@@ -14,6 +14,7 @@ from art_ascii.engine.geometry import (
     TOWARD_VIEWER,
     UP,
     cylindrical,
+    horizontal_direction,
     mix,
     normalize,
     rotation,
@@ -22,12 +23,19 @@ from art_ascii.engine.geometry import (
 from art_ascii.engine.medium import light_on_black
 from art_ascii.engine.render import Camera, DirectionalLight, Lighting
 from art_ascii.engine.scene import Scene
-from art_ascii.engine.surfaces import Curve, blade_grid, parameter_grid, strip, tube
+from art_ascii.engine.surfaces import (
+    Curve,
+    blade_grid,
+    parameter_grid,
+    sine_arch,
+    strip_grid,
+    tube_grid,
+)
 
 DURATION = 4.0
 
 PETAL_COUNT = 15
-PETAL_LENGTH, PETAL_WIDTH = 1.25, 0.21
+PETAL_LENGTH, PETAL_HALF_WIDTH = 1.25, 0.21
 PETAL_DROOP, PETAL_ARCH = 0.35, 0.16
 PETAL_ANGLES = np.linspace(0, FULL_TURN, PETAL_COUNT, endpoint=False)
 DISC_RADIUS, DISC_HEIGHT_RATIO = 0.42, 0.55
@@ -39,8 +47,8 @@ STEM_RADIUS = 0.055
 SWAY_ANGLE, SWAY_DISTANCE = 0.12, 0.48
 TILT_ANGLE = 1.05
 
-PETAL_BASE = np.array([0.20, 0.10, 0.34])
-PETAL_TIP = np.array([0.85, 0.80, 0.92])
+PETAL_BASE_COLOR = np.array([0.20, 0.10, 0.34])
+PETAL_TIP_COLOR = np.array([0.85, 0.80, 0.92])
 YELLOW = np.array([0.95, 0.55, 0.03])
 GREEN = np.array([0.10, 0.36, 0.08])
 
@@ -61,15 +69,17 @@ LIGHTING = Lighting(
 
 def petal_cloud(angle: float) -> Cloud:
     along, sideways = blade_grid((260, 60))
-    outward = np.array([np.cos(angle), 0.0, np.sin(angle)])
+    outward = horizontal_direction(angle)
     root_distance = 0.8 * DISC_RADIUS
     distance = root_distance + PETAL_LENGTH * along
     height = -PETAL_DROOP * along**2 - PETAL_ARCH * sideways**2
     spine = scaled(outward, distance) + scaled(UP, height)
     # A piece of a sine wave: a third of the width at the root, all of it halfway, a blunt tip.
-    outline = np.sin(np.pi * (0.10 + 0.78 * along)) ** 0.9
-    grid = strip(spine, np.cross(UP, outward), PETAL_WIDTH * outline, sideways)
-    return cloud_from_grid(grid, mix(PETAL_BASE, PETAL_TIP, along**0.7), translucency=0.3)
+    outline = sine_arch(0.10 + 0.78 * along) ** 0.9
+    grid = strip_grid(spine, np.cross(UP, outward), PETAL_HALF_WIDTH * outline, sideways)
+    return cloud_from_grid(
+        grid, mix(PETAL_BASE_COLOR, PETAL_TIP_COLOR, along**0.7), translucency=0.3
+    )
 
 
 def disc_cloud() -> Cloud:
@@ -83,7 +93,7 @@ def disc_cloud() -> Cloud:
 
 def stem_cloud(top: Array) -> Cloud:
     curve = Curve(start=np.array([0.0, -1.5, 0.0]), control=np.array([0.0, 1.6, 0.0]), end=top)
-    return cloud_from_grid(tube(curve, STEM_RADIUS, (700, 40), fraction=1.0), GREEN)
+    return cloud_from_grid(tube_grid(curve, STEM_RADIUS, (700, 40), fraction=1.0), GREEN)
 
 
 def flower_clouds() -> Iterator[Cloud]:
@@ -93,7 +103,10 @@ def flower_clouds() -> Iterator[Cloud]:
 
 def flower_orientation(lean: float) -> Array:
     # Points are rows, so the rotations apply from left to right.
-    return rotation(UP, lean) @ rotation(RIGHT, TILT_ANGLE) @ rotation(TOWARD_VIEWER, -lean)
+    spin = rotation(UP, lean)
+    face_viewer = rotation(RIGHT, TILT_ANGLE)
+    lean_sideways = rotation(TOWARD_VIEWER, -lean)
+    return spin @ face_viewer @ lean_sideways
 
 
 def moved(cloud: Cloud, orientation: Array, center: Array) -> Cloud:

@@ -19,7 +19,12 @@ def blade_grid(samples: tuple[int, int]) -> tuple[Array, Array]:
     return along, 2 * across - 1
 
 
-def strip(spine: Array, lateral: Array, half_width: Array, sideways: Array) -> Array:
+def sine_arch(t: Array) -> Array:
+    """Half a sine wave: 0 at both ends and 1 in the middle."""
+    return np.sin(np.pi * t)
+
+
+def strip_grid(spine: Array, lateral: Array, half_width: Array, sideways: Array) -> Array:
     return spine + scaled(lateral, sideways * half_width)
 
 
@@ -44,7 +49,7 @@ class Curve:
         return normalize(mix(self.control - self.start, self.end - self.control, t))
 
 
-def tube(curve: Curve, radius: float, samples: tuple[int, int], fraction: float) -> Array:
+def tube_grid(curve: Curve, radius: float, samples: tuple[int, int], fraction: float) -> Array:
     """Grid of a tube that follows the curve, up to the given fraction of it."""
     along, across = parameter_grid(samples)
     side, _, front = basis_along(normalize(curve.end - curve.start))

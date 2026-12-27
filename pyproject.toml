@@ -1,0 +1,37 @@
+[project]
+name = "art-ascii"
+version = "0.1.0"
+description = "ASCII-art videos of 3D scenes written in Python"
+readme = "README.md"
+license = "GPL-3.0-or-later AND OFL-1.1"
+license-files = ["LICENSE", "src/art_ascii/fonts/*-OFL.txt"]
+authors = [{ name = "chacalra" }]
+requires-python = ">=3.15"
+dependencies = [
+    "imageio-ffmpeg>=0.8.2",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+]
+
+[project.scripts]
+art-ascii = "art_ascii.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "PL"]
+
+[tool.pyright]
+include = ["src", "tests"]

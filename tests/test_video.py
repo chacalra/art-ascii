@@ -6,9 +6,9 @@ import pytest
 from imageio_ffmpeg import get_ffmpeg_exe
 
 from art_ascii.artworks.tulips import ARTWORK
-from art_ascii.engine.video import FRAME_RATE, encode_video, h264, unfinished_path
+from art_ascii.engine.video import MP4_FRAME_RATE, encode_video, h264, unfinished_path
 
-TWO_FRAMES = replace(ARTWORK, duration=2 / FRAME_RATE)
+TWO_FRAMES = replace(ARTWORK, duration=2 / MP4_FRAME_RATE)
 
 
 def test_video_declares_its_color_space(tmp_path: Path) -> None:

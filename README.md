@@ -2,7 +2,7 @@
 
 A Python program that draws ASCII-art videos. The flowers are 3D shapes built from formulas
 with NumPy. They are lit, turned into colored characters and saved as a vertical video,
-1080x1920 at 30 frames per second.
+1080x1920 at 60 frames per second.
 
 | | | |
 | :-: | :-: | :-: |
@@ -34,9 +34,9 @@ uv run art-ascii peonies 1080p     # output/peonies/1080p.mp4
 
 ## Limitations
 
-- Only vertical video, 30 frames per second, without sound.
+- Only vertical video, 60 frames per second, without sound.
 - Every artwork has to loop.
-- It does not use the graphics card. The peonies take about four minutes on a desktop computer.
+- It does not use the graphics card. The peonies take about six minutes on a desktop computer.
 
 ## Add your art
 

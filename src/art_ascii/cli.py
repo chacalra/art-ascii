@@ -3,7 +3,6 @@ from functools import partial
 from pathlib import Path
 
 from art_ascii.artworks import ARTWORKS
-from art_ascii.engine.canvas import WIDTH
 from art_ascii.engine.scene import Scene, draw_frame
 from art_ascii.engine.video import encode_video, h264, webp
 
@@ -15,10 +14,10 @@ def save_still(artwork: Scene, path: Path) -> None:
 OUTPUT_DIRECTORY = Path("output")
 OUTPUTS = {
     "still": (".png", save_still),
-    "preview": (".mp4", partial(encode_video, width=WIDTH // 2, encoding=h264(quality=23))),
-    "gallery": (".webp", partial(encode_video, width=WIDTH // 4, encoding=webp(quality=45))),
-    "whatsapp": (".mp4", partial(encode_video, width=720, encoding=h264(quality=25))),
-    "final": (".mp4", partial(encode_video, width=WIDTH, encoding=h264(quality=16))),
+    "540p": (".mp4", partial(encode_video, width=540, encoding=h264(quality=23))),
+    "720p": (".mp4", partial(encode_video, width=720, encoding=h264(quality=25))),
+    "1080p": (".mp4", partial(encode_video, width=1080, encoding=h264(quality=16))),
+    "gallery": (".webp", partial(encode_video, width=270, encoding=webp(quality=45))),
 }
 
 
